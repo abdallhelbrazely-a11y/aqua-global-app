@@ -1,5 +1,5 @@
 /* Aqua Global — service worker (offline-first, no external requests) */
-const CACHE = 'aqua-global-v2-1';
+const CACHE = 'aqua-global-v3-1';
 const ASSETS = [
   './',
   './index.html',
@@ -14,12 +14,17 @@ const ASSETS = [
   './js/screens-b.js',
   './js/sheets.js',
   './js/app.js',
+  './js/sync.js',
   './manifest.webmanifest',
   './icons/favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  /* Firebase web SDK (public CDN, cached so the app still opens offline) */
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -43,7 +48,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
+  const isSdk = url.hostname === 'www.gstatic.com' && url.pathname.indexOf('/firebasejs/') === 0;
+  if (url.origin !== location.origin && !isSdk) return;
 
   /* navigations: network first, fall back to the cached shell so it opens offline */
   if (req.mode === 'navigate') {
