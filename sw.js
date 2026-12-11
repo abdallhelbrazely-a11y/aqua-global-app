@@ -1,5 +1,5 @@
 /* Aqua Global — service worker (offline-first, no external requests) */
-const CACHE = 'aqua-global-v3-7';
+const CACHE = 'aqua-global-v3-8';
 const ASSETS = [
   './',
   './index.html',
@@ -74,17 +74,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* assets: cache first, refresh in the background */
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req).then((res) => {
+  /* assets: network first, so a new deploy is live on the next load;
+     the cache is only the offline fallback (cache first for icons/images) */
+  const isImage = /\.(png|jpg|jpeg|webp|svg|ico)$/i.test(url.pathname);
+  if (isImage) {
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => cached);
-      return cached || network;
-    })
+      }))
+    );
+    return;
+  }
+  event.respondWith(
+    fetch(req).then((res) => {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() => caches.match(req).then((cached) => cached || caches.match(req, { ignoreSearch: true })))
   );
 });
