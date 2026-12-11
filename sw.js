@@ -1,5 +1,5 @@
 /* Aqua Global — service worker (offline-first, no external requests) */
-const CACHE = 'aqua-global-v3-5';
+const CACHE = 'aqua-global-v3-6';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './js/seed.js',
   './js/store.js',
   './js/ui.js',
+  './js/guard.js',
   './js/charts.js',
   './js/qrcode.js',
   './js/screens-a.js',
