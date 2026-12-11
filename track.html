@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أكوا جلوبال — حالة الطلب</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05060a">
+<meta name="color-scheme" content="dark light">
+<style>
+  :root { --bg:#05060a; --card:#111319; --line:#232733; --txt:#f2f4f8; --muted:#9aa3b2; --brand:#1f7bff; --err:#ef4444; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; min-height:100vh; }
+  .wrap { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+  .brand { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .logo { width:46px; height:46px; border-radius:14px; background:linear-gradient(140deg,#1f7bff,#0f9d6b); display:flex; align-items:center; justify-content:center; font-size:24px; }
+  h1 { font-size:19px; margin:0; }
+  .sub { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .code { display:inline-block; padding:6px 14px; border-radius:999px; background:#12203a; color:#9cc3ff; font-weight:800; letter-spacing:1px; }
+  .step { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--line); }
+  .step:first-child { border-top:0; }
+  .dot { width:26px; height:26px; border-radius:50%; background:#1a1f2b; color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex:0 0 auto; }
+  .step.done .dot { background:#123c26; color:#5ee08f; }
+  .step.now .dot { background:var(--brand); color:#fff; }
+  .stitle { font-weight:800; font-size:14.5px; }
+  .sdate { color:var(--muted); font-size:12px; margin-top:2px; }
+  .note { color:var(--muted); font-size:12px; margin-top:16px; line-height:1.7; }
+  .big { font-size:40px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">💧</div>
+    <div><h1>أكوا جلوبال</h1><div class="sub">حالة الطلب</div></div>
+  </div>
+  <div id="app"><div class="card"><div class="sub">بيحمّل حالة الطلب…</div></div></div>
+  <div class="note">الصفحة دي بتعرض حالة الطلب بس. لو محتاج أي حاجة كلمنا.</div>
+</div>
+<script>
+(function () {
+  var CFG = {
+    apiKey: "AIzaSyDxDGCXgT0UejfutkeJGWbPJQlqlFmcCbM",
+    databaseURL: "https://aqua-global-f7311-default-rtdb.europe-west1.firebasedatabase.app"
+  };
+  var STEPS = [
+    { key: 'new', label: 'وصلنا الطلب' },
+    { key: 'confirmed', label: 'اتأكد الطلب' },
+    { key: 'ready', label: 'جاهز للتسليم' },
+    { key: 'delivered', label: 'اتسلم' }
+  ];
+  var app = document.getElementById('app');
+  var token = null;
+
+  function fail(msg) {
+    app.innerHTML = '<div class="card"><div class="big">🔎</div><div style="text-align:center;font-weight:800;margin-top:6px">' + msg + '</div></div>';
+  }
+
+  function signIn() {
+    if (token) return Promise.resolve(token);
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + CFG.apiKey, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (r) { if (!r.ok) throw new Error('auth'); return r.json(); })
+      .then(function (d) { token = d.idToken; return token; });
+  }
+
+  function fmt(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + ' · ' +
+      d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function render(o) {
+    var hist = Array.isArray(o.history) ? o.history : [];
+    var reached = {};
+    hist.forEach(function (h) { if (h && h.status) reached[h.status] = h.at; });
+    if (o.status) reached[o.status] = reached[o.status] || o.updatedAt || o.createdAt;
+    var current = o.status || 'new';
+    var label = current === 'cancelled' ? 'ملغي' : (STEPS.filter(function (s) { return s.key === current; })[0] || STEPS[0]).label;
+    var h = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+      '<div><div style="font-weight:800;font-size:15px">طلب رقم ' + (o.code ? String(o.code) : '—') + '</div>' +
+      '<div class="sub">' + (fmt(o.createdAt) || '') + '</div></div>' +
+      '<span class="code">' + label + '</span></div></div>';
+    if (current === 'cancelled') {
+      h += '<div class="card" style="margin-top:12px"><div style="font-weight:800;color:var(--err)">الطلب اتلغى</div>' +
+        '<div class="sub">لو ده مش متوقع، كلمنا على طول.</div></div>';
+    } else {
+      var idx = ['new', 'confirmed', 'ready', 'delivered'].indexOf(current);
+      h += '<div class="card" style="margin-top:12px">' + STEPS.map(function (s, i) {
+        var cls = i === idx ? 'step now' : (i < idx ? 'step done' : 'step');
+        return '<div class="' + cls + '"><div class="dot">' + (i < idx ? '✓' : (i + 1)) + '</div>' +
+          '<div><div class="stitle">' + s.label + '</div>' +
+          '<div class="sdate">' + (reached[s.key] ? fmt(reached[s.key]) : 'لسه') + '</div></div></div>';
+      }).join('') + '</div>';
+    }
+    app.innerHTML = h;
+  }
+
+  function load() {
+    var id = (location.search.match(/[?&]o=([^&]+)/) || [])[1];
+    if (!id) { fail('مفيش طلب في اللينك'); return; }
+    signIn().then(function (t) {
+      return fetch(CFG.databaseURL + '/shops/aqua/orders/' + encodeURIComponent(id) + '.json?auth=' + encodeURIComponent(t));
+    }).then(function (r) {
+      if (!r.ok) throw new Error('read');
+      return r.json();
+    }).then(function (o) {
+      if (!o) { fail('مفيش طلب بالرقم ده'); return; }
+      render(o);
+    }).catch(function () { fail('مش قادر أجيب حالة الطلب دلوقتي. جرّب تحدّث الصفحة.'); });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
