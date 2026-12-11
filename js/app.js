@@ -450,16 +450,19 @@ var forms = {
   'job-request': function(f){
     var v = formValues(f);
     var errors = {};
+    var nErr = vName(v.name); if(nErr) errors.name = nErr;
+    var pErr = vPhone(v.phone); if(pErr) errors.phone = pErr;
     if(!v.date) errors.date = 'اختار يوم الزيارة';
     else if(new Date(v.date+'T00:00:00') < new Date(todayISO()+'T00:00:00')) errors.date = 'اختار يوم من النهاردة أو بعد كده';
     if(Object.keys(errors).length){ showFieldErrors(f, errors); return; }
     var u = me();
     var job = {id:uid('j'), code:nextCode('job'), clientId:u.id, techId:null, type:v.type, desc:(v.desc||'').trim(),
+      clientName:(v.name||'').trim(), clientPhone:(v.phone||'').replace(/[\s-]/g,''),
       date:v.date, slot:v.slot, status:'new', createdAt:Date.now(), closedNote:'', rating:null};
     state.jobs.unshift(job);
     persistOrWarn();
     admins().forEach(function(a){
-      notify(a.id,'job','طلب صيانة جديد رقم '+job.code, u.name+' · '+job.type+' — '+fmtDateStr(job.date)+' '+job.slot, {tab:'jobs', sheet:{type:'job', id:job.id}});
+      notify(a.id,'job','طلب صيانة جديد رقم '+job.code, (job.clientName||u.name)+' · '+job.type+' — '+fmtDateStr(job.date)+' '+job.slot, {tab:'jobs', sheet:{type:'job', id:job.id}});
     });
     closeSheet();
     setTimeout(function(){ openSheet({type:'job', id:job.id}); }, 210);
