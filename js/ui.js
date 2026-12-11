@@ -65,6 +65,7 @@ function plural(n, one, few, many){
 var ICONS = {
   home:'M3 10.6 12 3.2l9 7.4V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z',
   store:'M4.2 8.5h15.6l-1.1 11.4a1 1 0 0 1-1 .9H6.3a1 1 0 0 1-1-.9zM8.4 8.5a3.6 3.6 0 0 1 7.2 0',
+  cart:'M3 4h2.2l2.4 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6.4M9.4 20a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2m8 0a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2',
   box:'M3.6 7.6 12 3.2l8.4 4.4v8.8L12 20.8l-8.4-4.4zM3.6 7.6 12 12l8.4-4.4M12 12v8.8',
   wrench:'M14.9 6.1a3.9 3.9 0 0 1-5 5L5 16l3 3 4.9-4.9a3.9 3.9 0 0 0 5-5l-2 2-2-2z',
   users:'M15.5 20.5v-1.9a3.6 3.6 0 0 0-3.6-3.6H6.6A3.6 3.6 0 0 0 3 18.6v1.9M9.2 6.2a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 0 1 0-6.2M21 20.5v-1.9a3.6 3.6 0 0 0-2.7-3.5M16.2 6.4a3.1 3.1 0 0 1 0 5.9',
@@ -134,7 +135,6 @@ function tabsFor(u){
     {id:'more', label:'المزيد', icon:'grid'}
   ];
   return [
-    {id:'home', label:'الرئيسية', icon:'home'},
     {id:'store', label:'المتجر', icon:'store'},
     {id:'orders', label:'طلباتي', icon:'box'},
     {id:'jobs', label:'الصيانة', icon:'wrench'},
@@ -153,6 +153,8 @@ function header(u){
       '</div>'+
     '</div>'+
     '<div class="hdr-actions">'+
+      (u.role==='client' ? '<button class="icon-btn" data-act="open-cart" aria-label="السلة">'+icon('cart',21)+((typeof cartCount==='function'&&cartCount())?'<span class="dot-badge" aria-hidden="true">'+(cartCount()>9?'9+':cartCount())+'</span>':'')+'</button>' : '')+
+      (u.role==='client' ? '<button class="icon-btn" data-act="cust-settings" aria-label="الإعدادات">'+icon('gear',21)+'</button>' : '')+
       '<button class="icon-btn" data-act="notifs" aria-label="الإشعارات'+(un?' ('+un+' غير مقروء)':'')+'">'+icon('bell',21)+
         (un?'<span class="dot-badge" aria-hidden="true">'+(un>9?'9+':un)+'</span>':'')+'</button>'+
       '<button class="avatar-btn" data-act="profile" data-id="'+u.id+'" aria-label="ملفي الشخصي">'+esc(initials(u.name))+'</button>'+
