@@ -189,7 +189,7 @@ function threadScreen(u){
     '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">'+esc(o.name)+'</div>'+
       '<div style="font-size:11.5px;color:var(--muted)">'+ROLE[o.role]+(o.phone?' · '+phoneHTML(o.phone):'')+'</div></div>'+
   '</div>';
-  var bubbles = t.messages.map(function(m){
+  var bubbles = (t.messages || []).map(function(m){
     var mine = m.from===u.id;
     return '<div class="bubble '+(mine?'mine':'them')+'">'+esc(m.text)+'<span class="bt">'+relTime(m.at)+'</span></div>';
   }).join('');
