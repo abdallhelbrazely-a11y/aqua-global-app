@@ -1,8 +1,7 @@
 /* ==========================================================================
-   Aqua Global — login per employee
-   Wraps the app (no edits to the existing screens): nothing renders until
-   someone signs in with their phone + password, the owner keeps every screen,
-   and an employee loses the money screens and the account switcher.
+   Aqua Global — login per employee, and guest browsing for customers
+   Nothing renders behind a password wall for a visitor: they browse the shop
+   as a guest, and only ordering asks them to sign in or create an account.
    ========================================================================== */
 (function () {
   'use strict';
@@ -12,6 +11,19 @@
   var currentId = null;
   var busy = false;
   var error = '';
+
+  /* ---------- guest mode: browse as a customer, sign in only to order ---------- */
+  var GUEST = { id: 'guest', name: 'زائر', role: 'client', phone: '', active: true, guest: true };
+  var baseMe = window.me;
+  window.me = function () {
+    var u = null;
+    try { u = baseMe.apply(this, arguments); } catch (e) { u = null; }
+    if (u) return u;
+    if (currentId === 'guest') return GUEST;
+    return null;
+  };
+  function isGuest() { return currentId === 'guest'; }
+  window.__aquaGuest = { user: GUEST, is: isGuest };
 
   /* ---------- session storage ---------- */
   function remember(id) {
@@ -34,7 +46,15 @@
       var saved = remembered();
       if (saved && userByIdLocal(saved)) currentId = saved;
     }
-    if (!currentId) return null;
+    if (!currentId) {
+      currentId = 'guest';
+      if (state) state.session = { userId: 'guest' };
+      return GUEST;
+    }
+    if (currentId === 'guest') {
+      if (state) state.session = { userId: 'guest' };
+      return GUEST;
+    }
     var u = userByIdLocal(currentId);
     if (!u || !u.active) { currentId = null; forget(); return null; }
     return u;
@@ -64,59 +84,43 @@
         .then(function (bits) { return toHex(bits) === want; })
         .catch(function () { return false; });
     }
-    if (user.pass && user.pass !== MASK) return Promise.resolve(String(user.pass) === String(pass));
+    if (user.pass) return Promise.resolve(String(user.pass) === String(pass));
     return Promise.resolve(false);
   }
 
-  /* ---------- login screen ---------- */
-  function loginHTML() {
-    return '<div class="page-head" style="justify-content:center;text-align:center">' +
-        '<div><h1 class="page-title">أكوا جلوبال</h1>' +
-        '<div class="page-sub">ادخل برقم الموبايل وكلمة المرور</div></div>' +
-      '</div>' +
-      '<div class="card" style="max-width:420px;margin:0 auto">' +
-        '<form id="aq-login" autocomplete="on">' +
-          '<div class="field"><label for="aq-phone">رقم الموبايل</label>' +
-            '<input class="input" id="aq-phone" name="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr"></div>' +
-          '<div class="field"><label for="aq-pass">كلمة المرور</label>' +
-            '<input class="input" id="aq-pass" name="pass" type="password" placeholder="••••" dir="ltr"></div>' +
-          (error ? '<div class="field-error" role="alert">' + esc(error) + '</div>' : '') +
-          '<button class="btn" type="submit" style="width:100%;margin-top:6px"' + (busy ? ' disabled' : '') + '>' +
-            (busy ? 'بيدخل…' : 'دخول') + '</button>' +
+  /* ---------- login screen (used from the customer view) ---------- */
+  function paintLogin() {
+    var u = null;
+    var html = '<div class="page-head"><div><h1 class="page-title">دخول المحل</h1>' +
+      '<div class="page-sub">ادخل برقم الموبايل وكلمة المرور</div></div></div>' +
+      '<div class="card">' +
+        '<form id="aq-login" novalidate>' +
+          '<div class="field"><label for="lg-phone">رقم الموبايل</label>' +
+            '<input class="input" id="lg-phone" name="phone" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="username"></div>' +
+          '<div class="field"><label for="lg-pass">كلمة المرور</label>' +
+            '<input class="input" id="lg-pass" name="pass" type="password" dir="ltr" placeholder="••••" autocomplete="current-password"></div>' +
+          (error ? '<div class="field-error">' + error + '</div>' : '') +
+          '<button class="btn block" type="submit"' + (busy ? ' disabled' : '') + '>' + (busy ? 'بيدخل…' : 'دخول') + '</button>' +
         '</form>' +
       '</div>' +
-      '<div class="card" style="max-width:420px;margin:12px auto 0">' +
-        '<div class="kv"><span class="k">نسيت كلمة المرور؟</span><span class="v" style="max-width:60%">كلّم صاحب المحل يعيّن لك كلمة مرور جديدة من شاشة المستخدمين.</span></div>' +
-      '</div>';
-  }
-
-  function paintLogin() {
-    var hdr = document.getElementById('hdr');
-    var nav = document.getElementById('nav');
+      '<div class="card" style="margin-top:12px"><div style="font-size:12.5px;color:var(--muted)">' +
+        'نسيت كلمة المرور؟ كلّم صاحب المحل يعيّن لك كلمة مرور جديدة من شاشة المستخدمين.</div></div>';
     var main = document.getElementById('main');
-    var cart = document.getElementById('cart-host');
-    var layers = document.getElementById('layers');
-    if (hdr) hdr.innerHTML = '';
-    if (nav) nav.innerHTML = '';
-    if (cart) cart.innerHTML = '';
-    if (layers) layers.innerHTML = '';
-    if (main) { main.className = ''; main.innerHTML = loginHTML(); }
+    if (main) main.innerHTML = html;
   }
 
-  function submitLogin(form) {
+  function submitLogin(f) {
     if (busy) return;
-    var phoneEl = form.querySelector('[name=phone]');
-    var passEl = form.querySelector('[name=pass]');
-    var phone = (phoneEl && phoneEl.value || '').replace(/[\s-]/g, '');
-    var pass = passEl && passEl.value || '';
+    var phone = ((f.querySelector('#lg-phone') || {}).value || '').replace(/[\s-]/g, '');
+    var pass = (f.querySelector('#lg-pass') || {}).value || '';
     error = '';
-    if (!/^01\d{9}$/.test(phone)) { error = 'اكتب رقم موبايل صحيح (11 رقم يبدأ بـ 01)'; paintLogin(); return; }
-    if (!pass) { error = 'اكتب كلمة المرور'; paintLogin(); return; }
-    var user = null, list = (state && state.users) || [];
-    for (var i = 0; i < list.length; i++) if (String(list[i].phone).replace(/[\s-]/g, '') === phone) user = list[i];
+    var user = null;
+    for (var i = 0; i < (state.users || []).length; i++) {
+      if (String(state.users[i].phone) === String(phone)) { user = state.users[i]; break; }
+    }
     if (!user) { error = 'مفيش حساب بالرقم ده'; paintLogin(); return; }
-    if (!user.active) { error = 'الحساب ده موقوف، كلّم صاحب المحل'; paintLogin(); return; }
-    busy = true; paintLogin();
+    busy = true;
+    paintLogin();
     verify(pass, user).then(function (ok) {
       busy = false;
       if (!ok) { error = 'كلمة المرور غلط'; paintLogin(); return; }
@@ -172,6 +176,7 @@
       if (u && u.role !== 'admin') {
         html = html.replace(/<button class="row" data-act="switch-user"[\s\S]*?<\/button>/g, '');
       }
+      if (u && u.guest) return html;
       html += '<div class="sec-title">الحساب</div><div class="card">' +
         '<div class="kv"><span class="k">مسجل دخول</span><span class="v">' + esc(u ? u.name : '') + ' · ' + esc(u ? ROLE[u.role] : '') + '</span></div>' +
         '<div class="btn-row" style="margin-top:10px">' +
@@ -206,7 +211,18 @@
 
   window.__aquaAuth = {
     current: function () { return signedIn(); },
-    logout: function () { actions['logout'](); }
+    logout: function () { actions['logout'](); },
+    signIn: function (id) {
+      var u = userByIdLocal(id);
+      if (!u) return false;
+      currentId = u.id;
+      remember(u.id);
+      state.session = { userId: u.id };
+      if (typeof saveState === 'function') saveState();
+      ui.tab = 'home'; ui.threadId = null; ui.sheet = null; ui.profileId = null;
+      render({ animate: true });
+      return true;
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
