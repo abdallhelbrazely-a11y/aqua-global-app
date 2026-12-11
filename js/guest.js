@@ -122,12 +122,20 @@
 
   function finish(id) {
     close();
-    var ok = (window.__aquaAuth && window.__aquaAuth.signIn) ? window.__aquaAuth.signIn(id) : false;
+    /* the cart was built as a guest: hand it to the account that just signed in */
+    var before = (state.session || {}).userId;
+    var cart = (state.carts && state.carts[before]) ? state.carts[before].slice() : [];
+    var ok = window.__aquaAuth && window.__aquaAuth.signIn ? window.__aquaAuth.signIn(id) : false;
+    if (ok) {
+      state.carts[id] = cart;
+      if (before && before !== id) state.carts[before] = [];
+      if (typeof persistOrWarn === 'function') persistOrWarn();
+    }
     if (typeof toast === 'function') toast(ok ? 'أهلاً بيك — كمّل طلبك' : 'حصلت مشكلة في الدخول', ok ? 'ok' : 'err');
     var f = pending;
     pending = null;
     if (ok && f && window.forms && window.forms['checkout']) {
-      setTimeout(function () { window.forms['checkout'](f); }, 350);
+      setTimeout(function () { window.forms['checkout'](f); }, 400);
     }
   }
 
@@ -160,9 +168,8 @@
             var b = document.createElement('button');
             b.id = 'aq-enter';
             b.textContent = 'دخول المحل';
-            b.style.cssText = 'position:absolute;inset-inline-start:14px;top:12px;z-index:5;padding:6px 12px;border-radius:999px;border:1px solid #232733;background:#0b0d12;color:#9aa3b2;font-size:12px;font-family:inherit';
+            b.style.cssText = 'position:fixed;inset-inline-start:12px;bottom:84px;z-index:5;padding:7px 13px;border-radius:999px;border:1px solid #232733;background:#0b0d12;color:#9aa3b2;font-size:12px;font-family:inherit';
             b.addEventListener('click', function () { open('login'); });
-            hdr.style.position = 'relative';
             hdr.appendChild(b);
           }
         }
