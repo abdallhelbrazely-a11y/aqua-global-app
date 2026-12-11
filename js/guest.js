@@ -132,6 +132,14 @@
   }
 
   function install() {
+    /* while nobody is signed in, the app is the customer view, whatever the
+       stored session says (the shop owner's session must not leak to a visitor) */
+    var baseMe = window.me;
+    window.me = function () {
+      if (isGuest()) return window.__aquaGuest.user;
+      return baseMe.apply(this, arguments);
+    };
+
     if (window.forms && window.forms['checkout']) {
       var orig = window.forms['checkout'];
       window.forms['checkout'] = function (f) {
