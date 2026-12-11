@@ -379,6 +379,15 @@ var forms = {
     };
     items.forEach(function(it){ var p = prodById(it.pid); if(p && p.stock<90) p.stock = Math.max(0, p.stock-it.qty); });
     state.orders.unshift(order);
+    /* the sync push was dropping brand-new orders: write this one straight to the database */
+    try {
+      if (window.firebase && window.firebase.database) {
+        window.firebase.database().ref('/shops/aqua/orders/' + order.id).set(JSON.parse(JSON.stringify(order))).catch(function (e) {
+          if (window.console) console.error('order write failed', e);
+          if (typeof toast === 'function') toast('الطلب مش اتسجل على السيرفر — جرّب تاني', 'err');
+        });
+      }
+    } catch (e) {}
     state.carts[u.id] = [];
     var saved = persistOrWarn();
     admins().forEach(function(a){
