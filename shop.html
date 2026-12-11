@@ -78,6 +78,8 @@
       <input id="f-phone" type="tel" inputmode="numeric" maxlength="15" dir="ltr" placeholder="01xxxxxxxxx">
       <label for="f-address">العنوان (اختياري)</label>
       <input id="f-address" maxlength="120" placeholder="المنطقة، الشارع">
+      <label for="f-ref">كود إحالة (اختياري)</label>
+      <input id="f-ref" maxlength="12" dir="ltr" placeholder="AQ1234">
       <label for="f-note">ملاحظات (اختياري)</label>
       <textarea id="f-note" maxlength="300" placeholder="مثلاً: التركيب بعد العصر"></textarea>
       <div class="err" id="err" role="alert"></div>
@@ -108,8 +110,7 @@
 </div>
 
 <script>
-/* Storefront: reads only the product list, and only writes one request.
-   Nothing else from the shop is read or shown. */
+/* Storefront: reads only the product list, and only writes one request. */
 (function () {
   var CFG = {
     apiKey: "AIzaSyDxDGCXgT0UejfutkeJGWbPJQlqlFmcCbM",
@@ -139,6 +140,37 @@
     return fetch(CFG.databaseURL + path + '.json?auth=' + encodeURIComponent(token), {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value)
     }).then(function (r) { if (!r.ok) throw new Error('write ' + r.status); return r.json(); });
+  }
+
+  function reserveCode(token) {
+    var tries = 0;
+    function attempt() {
+      return fetch(CFG.databaseURL + '/shops/aqua/seq/order.json?auth=' + encodeURIComponent(token), {
+        headers: { 'X-Firebase-ETag': 'true' }
+      }).then(function (r) {
+        var etag = r.headers.get('ETag');
+        return r.json().then(function (cur) {
+          var next = (Number(cur) || 1000) + 1;
+          return fetch(CFG.databaseURL + '/shops/aqua/seq/order.json?auth=' + encodeURIComponent(token), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'if-match': etag },
+            body: String(next)
+          }).then(function (p) {
+            if (p.ok) return next;
+            if (tries++ < 5) return attempt();
+            return 0;
+          });
+        });
+      }).catch(function () { return 0; });
+    }
+    return attempt();
+  }
+
+  function referral(token, code) {
+    if (!code) return Promise.resolve(null);
+    return fetch(CFG.databaseURL + '/shops/aqua/settings/crm/referrals/' + encodeURIComponent(code.toUpperCase()) + '.json?auth=' + encodeURIComponent(token))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
   }
 
   function loadProducts() {
@@ -236,6 +268,7 @@
     var phone = (el('f-phone').value || '').replace(/[\s-]/g, '');
     var address = (el('f-address').value || '').trim();
     var note = (el('f-note').value || '').trim();
+    var refCode = (el('f-ref').value || '').trim().toUpperCase();
     el('err').textContent = '';
     if (name.length < 3) { el('err').textContent = 'اكتب اسمك (3 حروف على الأقل)'; return; }
     if (!/^01\d{9}$/.test(phone)) { el('err').textContent = 'رقم الموبايل لازم 11 رقم ويبدأ بـ 01'; return; }
@@ -255,14 +288,35 @@
       total: total, status: 'new', createdAt: now, address: address, techId: null,
       note: note, source: 'web', history: [{ status: 'new', at: now, by: null }], rating: null
     };
+
     signIn().then(function (token) {
-      return put('/shops/aqua/users/' + userId, user, token).then(function () {
-        return put('/shops/aqua/orders/' + orderId, order, token);
+      return referral(token, refCode).then(function (ref) {
+        if (refCode && !ref) return 'badref';
+        if (ref && Number(ref.percent) > 0) {
+          var pct = Number(ref.percent);
+          order.discount = Math.round(total * pct / 100);
+          order.total = total - order.discount;
+          order.refCode = refCode;
+          order.refOwnerId = ref.ownerId || null;
+        }
+        return reserveCode(token).then(function (code) {
+          order.code = code || 0;
+          return put('/shops/aqua/users/' + userId, user, token).then(function () {
+            return put('/shops/aqua/orders/' + orderId, order, token);
+          }).then(function () { return 'ok'; });
+        });
       });
-    }).then(function () {
+    }).then(function (res) {
+      if (res === 'badref') {
+        el('send').disabled = false;
+        el('send').textContent = 'إرسال الطلب';
+        el('err').textContent = 'كود الإحالة مش صحيح';
+        return;
+      }
       el('details-view').classList.add('hidden');
       el('done-view').classList.remove('hidden');
-      el('code-out').textContent = 'طلبك وصل — هنكلمك على ' + phone;
+      el('code-out').textContent = 'طلبك رقم ' + (order.code || '') + ' — هنكلمك على ' + phone +
+        (order.discount ? ' · خصم إحالة ' + fmt(order.discount) + ' ' + currency : '');
       window.scrollTo(0, 0);
     }).catch(function () {
       el('send').disabled = false;
