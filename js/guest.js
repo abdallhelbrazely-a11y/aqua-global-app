@@ -137,10 +137,21 @@
       if (typeof persistOrWarn === 'function') persistOrWarn();
     }
     if (typeof toast === 'function') toast(ok ? 'أهلاً بيك — كمّل طلبك' : 'حصلت مشكلة في الدخول', ok ? 'ok' : 'err');
-    var f = pending;
+    var data = pending;
     pending = null;
-    if (ok && f && window.forms && window.forms['checkout']) {
-      setTimeout(function () { window.forms['checkout'](f); }, 400);
+    if (ok && data && window.forms && window.forms['checkout']) {
+      setTimeout(function () {
+        var f = document.createElement('form');
+        Object.keys(data).forEach(function (k) {
+          var i = document.createElement('input');
+          i.name = k;
+          i.value = data[k];
+          f.appendChild(i);
+        });
+        document.body.appendChild(f);
+        try { window.forms['checkout'](f); } catch (e) { if (typeof toast === 'function') toast('مش قادر أكمّل الطلب', 'err'); }
+        if (f.parentNode) f.parentNode.removeChild(f);
+      }, 500);
     }
   }
 
@@ -156,7 +167,15 @@
     if (window.forms && window.forms['checkout']) {
       var orig = window.forms['checkout'];
       window.forms['checkout'] = function (f) {
-        if (isGuest()) { pending = f; open('register'); return; }
+        if (isGuest()) {
+          var data = {};
+          Array.prototype.forEach.call(f.querySelectorAll('input,textarea,select'), function (el) {
+            if (el.name) data[el.name] = el.value;
+          });
+          pending = data;
+          open('register');
+          return;
+        }
         return orig(f);
       };
     }
