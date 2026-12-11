@@ -371,11 +371,14 @@ var forms = {
     }
     if(!items.length){ toast('مفيش أصناف صالحة في السلة','err'); return; }
     var subtotal = items.reduce(function(s,it){ return s+it.price*it.qty; },0);
-    var tax = Math.round(subtotal*Number(state.settings.taxRate||0))/100;
+    var cpn = (window.__aquaCoupon && window.__aquaCoupon.forOrder) ? window.__aquaCoupon.forOrder(u.id, subtotal) : null;
+    var discount = cpn ? cpn.amount : 0;
+    var netSub = Math.max(0, subtotal - discount);
+    var tax = Math.round(netSub*Number(state.settings.taxRate||0))/100;
     var u = me();
     var order = {
       id:uid('o'), code:nextCode('order'), clientId:u.id, items:items,
-      total:subtotal + tax, status:'new', createdAt:Date.now(),
+      total:netSub + tax, discount:discount, coupon:(cpn?cpn.code:null), status:'new', createdAt:Date.now(),
       address:v.address.trim(), techId:null, note:(v.note||'').trim(),
       history:[{status:'new', at:Date.now(), by:u.id}], rating:null
     };
@@ -391,6 +394,7 @@ var forms = {
       }
     } catch (e) {}
     state.carts[u.id] = [];
+    try { ui.coupon = null; } catch (e) {}
     var saved = persistOrWarn();
     admins().forEach(function(a){
       if(a.id!==u.id) notify(a.id,'order','طلب جديد رقم '+order.code, u.name+' طلب '+items.length+' صنف — '+plainMoney(order.total), {tab:'orders', sheet:{type:'order', id:order.id}});
