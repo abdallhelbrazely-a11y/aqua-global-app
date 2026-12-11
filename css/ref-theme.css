@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Aqua Global - reference theme: Cairo type, light surfaces, deep green brand
+   Loaded after app.css; it only re-skins, every component keeps its markup.
+   ========================================================================== */
+:root, :root[data-theme="dark"], :root[data-theme="light"]{
+  --bg:#f5f7f4;
+  --surface-1:#ffffff;
+  --surface-2:#f3f7f4;
+  --surface-3:#e9f0eb;
+  --surface-4:#dbe7e0;
+  --line:rgba(20,63,56,.10);
+  --line-strong:rgba(20,63,56,.18);
+  --text:#233b35;
+  --text-2:#3f5750;
+  --muted:#53665e;
+  --brand:#143f38;
+  --brand-2:#287362;
+  --brand-ink:#ffffff;
+  --brand-soft:rgba(40,115,98,.10);
+  --ok:#287051; --ok-soft:rgba(40,112,81,.12);
+  --warn:#925918; --warn-soft:rgba(146,89,24,.12);
+  --bad:#a43d32; --bad-soft:rgba(164,61,50,.10);
+  --violet:#4b6a7a; --violet-soft:rgba(75,106,122,.12);
+  --r-xl:18px; --r-lg:14px; --r-md:12px; --r-sm:8px;
+  --shadow-1:0 3px 10px rgba(20,63,56,.05);
+  --shadow-2:0 8px 24px rgba(20,63,56,.12);
+  --nav-bg:rgba(255,255,255,.97);
+  --hdr-bg:#ffffff;
+}
+html,body{background:var(--bg);color:var(--text);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font-size:13px}
+/* header */
+.hdr{background:#fff;border-bottom:0;box-shadow:0 2px 12px rgba(20,63,56,.08)}
+.brand-name{color:var(--brand);font-weight:900;font-size:17px}
+.brand-sub{color:var(--muted);font-size:11px}
+.brand-badge{background:#edf4ef;color:var(--brand);border-radius:50%}
+.icon-btn{background:#edf4ef;color:var(--brand);border-radius:50%}
+.icon-btn:active,.icon-btn:hover{background:var(--brand-2);color:#fff}
+.avatar-btn{border:2px solid #edf4ef}
+.dot-badge{background:var(--bad);color:#fff;border:2px solid #fff}
+/* bottom nav */
+.nav{background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(20,63,56,.06)}
+.nav-item{color:var(--muted)}
+.nav-item[aria-current="page"]{color:var(--brand);background:rgba(40,115,98,.07)}
+.nav-item[aria-current="page"] .lbl{font-weight:900}
+.nav-badge{background:var(--bad);color:#fff}
+/* surfaces */
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 10px rgba(20,63,56,.05)}
+.card.flat{background:#f7faf8}
+.hero{background:linear-gradient(135deg,#143f38 0%,#287362 100%);border-radius:18px;box-shadow:0 8px 24px rgba(20,63,56,.18)}
+.hero h2{color:#fff;font-weight:900}
+.hero p{color:rgba(255,255,255,.86)}
+.btn{background:var(--brand);color:#fff;border-radius:10px;font-weight:800}
+.btn:active{background:#0f322c}
+.btn.soft{background:#edf4ef;color:var(--brand)}
+.btn.ghost{color:var(--brand);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}
+.btn.danger{background:var(--bad)}
+.btn.on-grad{background:#fff;color:var(--brand)}
+.pill{background:#edf4ef;color:var(--brand-2);border-radius:999px}
+.chip{background:#fff;color:var(--text-2);border:1px solid var(--line);border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.search input{background:#fff;border:1px solid var(--line);border-radius:12px}
+.search input:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(40,115,98,.12)}
+.stat .v{color:var(--brand);font-weight:900}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px}
+/* store */
+.prod{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 10px rgba(20,63,56,.05)}
+.prod:active{box-shadow:0 8px 24px rgba(20,63,56,.12)}
+.prod-tile{background:#f3f7f4;border-radius:12px;color:var(--brand-2)}
+.prod-name{color:var(--text);font-weight:800}
+.prod-price{color:var(--brand);font-weight:900}
+.prod-stock{color:var(--muted)}
+.add-btn{background:var(--brand);color:#fff;border-radius:50%}
+.qty{background:#edf4ef;border-radius:999px}
+.qty button{color:var(--brand)}
+.cartbar{background:var(--brand);color:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(20,63,56,.24)}
+.cartbar .cb-t{color:#fff;font-weight:900}
+.cartbar .cb-s{color:rgba(255,255,255,.8)}
+.cartbar .go{background:#fff;color:var(--brand);border-radius:10px;font-weight:900}
+/* sheets and forms */
+.sheet-wrap{background:rgba(20,63,56,.35)}
+.sheet{background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(20,63,56,.18)}
+.grabber{background:#dbe7e0}
+.sheet-head h3{color:var(--brand);font-weight:900}
+.input,.select,.textarea{background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--text)}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(40,115,98,.12)}
+.field>label,.field>.label{color:var(--text-2);font-weight:800}
+.hint{color:var(--muted)}
+.err{color:var(--bad)}
+.seg{background:#edf4ef;border-radius:10px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--brand);box-shadow:0 2px 6px rgba(20,63,56,.10)}
+.kv .k{color:var(--muted)}
+.kv .v{color:var(--text);font-weight:700}
+.total-row{border-top:1px solid var(--line);color:var(--brand);font-weight:900}
+.list{background:#fff;border:1px solid var(--line);border-radius:12px}
+.row:active{background:#f3f7f4}
+.row-title{color:var(--text);font-weight:800}
+.row-sub{color:var(--muted)}
+.thumb{background:#edf4ef;color:var(--brand-2);border-radius:12px}
+.empty h4{color:var(--brand)}
+.bubble.them{background:#f3f7f4;color:var(--text)}
+.bubble.mine{background:var(--brand);color:#fff}
+.composer .send{background:var(--brand);color:#fff}
+.toast{background:#143f38;color:#fff}
+.toast.ok{background:var(--ok)}
+.toast.err{background:var(--bad)}
+.notif[data-read="true"]{opacity:.7}
+.sk{background:#eef3ef}
+#boot{background:#f5f7f4;color:var(--muted)}
+@media (prefers-color-scheme: light){:root{--bg:#f5f7f4}}
