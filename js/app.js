@@ -371,7 +371,7 @@ var forms = {
     }
     if(!items.length){ toast('مفيش أصناف صالحة في السلة','err'); return; }
     var subtotal = items.reduce(function(s,it){ return s+it.price*it.qty; },0);
-    var cpn = (window.__aquaCoupon && window.__aquaCoupon.forOrder) ? window.__aquaCoupon.forOrder(u.id, subtotal) : null;
+    var cpn = (window.__aquaCoupon && window.__aquaCoupon.forOrder) ? window.__aquaCoupon.forOrder(me().id, subtotal) : null;
     var discount = cpn ? cpn.amount : 0;
     var netSub = Math.max(0, subtotal - discount);
     var tax = Math.round(netSub*Number(state.settings.taxRate||0))/100;
