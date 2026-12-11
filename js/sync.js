@@ -116,8 +116,6 @@
   function removePath(path) {
     return db.ref(BASE + '/' + path).remove().then(function () { delete snap[path]; });
   }
-    return db.ref(path).remove().then(function () { delete snap[path]; });
-  }
 
   function payloadFor(node, rec) {
     if (node !== 'users') return rec;
@@ -212,7 +210,6 @@
       });
       if (initial) {
         var settings = Object.assign({}, remote.settings || {}, state.settings || {});
-        /* local theme/notify choices stay local */
         settings.theme = state.settings.theme;
         settings.notify = state.settings.notify;
         state.settings = settings;
@@ -230,11 +227,10 @@
         }
         if (remote.counters) state.counters = Object.assign({}, state.counters, remote.counters);
       }
-      /* keep masked passwords for records that only carry a hash */
       state.users.forEach(function (u) { if (!u.pass) u.pass = MASK; });
       state = normalize(state);
       rebuildSnap(remote);
-      if (origSaveState) origSaveState();   /* refresh the offline cache without re-pushing */
+      if (origSaveState) origSaveState();
       if (typeof render === 'function') render({ animate: false });
       lastSyncAt = Date.now();
     } catch (e) {
@@ -302,19 +298,16 @@
       attached = false;
       setStatus('offline', (e && e.message) || 'read failed');
       log('initial read failed', e && e.code, e && e.message);
-      /* retry when the browser comes back online */
       window.addEventListener('online', function once() {
         window.removeEventListener('online', once);
         attach();
       });
     });
 
-    /* also watch the first successful write to flip the status */
     db.ref('.info/connected').on('value', function (s) {
       if (s.val() === true) {
         if (initialDone) setStatus('online');
         if (pushTimer === null && initialDone) {
-          /* flush anything that queued while we were offline */
           var dirty = Object.keys(snap).length === 0;
           if (!dirty) pushAll();
         }
