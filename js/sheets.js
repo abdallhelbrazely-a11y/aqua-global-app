@@ -12,6 +12,7 @@ function sheetHTML(){
   if(s.type==='job') return jobSheet(s.id);
   if(s.type==='user') return userSheet(s.id);
   if(s.type==='product') return productSheet(s.id);
+  if(s.type==='cust-settings') return custSettingsSheet();
   if(s.type==='job-request') return jobRequestSheet();
   if(s.type==='rate') return rateSheet(s.id);
   if(s.type==='qr') return qrSheet(s.id);
@@ -202,6 +203,21 @@ function productSheet(id){
 }
 
 /* ---------- job request ---------- */
+function custSettingsSheet(){
+  var u = me();
+  var signed = !!(u && !u.guest);
+  var rows = '';
+  if(signed){
+    rows += '<button class="row" data-act="profile" data-id="'+u.id+'"><div class="thumb ok">'+icon('user',20)+'</div><div class="row-main"><div class="row-title">حسابي</div><div class="row-sub">'+esc(u.name)+' · '+phoneHTML(u.phone||'')+'</div></div></button>';
+  } else {
+    rows += '<button class="row" data-act="cust-login"><div class="thumb ok">'+icon('user',20)+'</div><div class="row-main"><div class="row-title">دخول / حساب جديد</div><div class="row-sub">عشان تتابع طلباتك</div></div></button>';
+  }
+  rows += '<button class="row" data-act="tab" data-tab="orders"><div class="thumb ok">'+icon('box',20)+'</div><div class="row-main"><div class="row-title">طلباتي</div><div class="row-sub">حالة الطلبات والتوصيل</div></div></button>';
+  rows += '<button class="row" data-act="tab" data-tab="jobs"><div class="thumb ok">'+icon('wrench',20)+'</div><div class="row-main"><div class="row-title">الصيانة</div><div class="row-sub">زياراتك ومواعيدك</div></div></button>';
+  rows += '<button class="row" data-act="notifs"><div class="thumb ok">'+icon('bell',20)+'</div><div class="row-main"><div class="row-title">الإشعارات</div><div class="row-sub">آخر التحديثات</div></div></button>';
+  return sheetShell('الإعدادات', '<div class="list">'+rows+'</div>');
+}
+
 function jobRequestSheet(){
   var types = ['صيانة دورية','تركيب فلتر','تسريب مياه','فحص جودة المياه','تغيير شمعات'];
   var slots = ['10:00 ص','12:00 م','2:00 م','4:00 م','6:00 م','8:00 م'];
