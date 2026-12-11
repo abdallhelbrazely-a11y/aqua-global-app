@@ -109,11 +109,13 @@
   }
 
   function setPath(path, value, json) {
-    return db.ref(path).set(value).then(function () {
+    return db.ref(BASE + '/' + path).set(value).then(function () {
       if (json === null) delete snap[path]; else snap[path] = json;
     });
   }
   function removePath(path) {
+    return db.ref(BASE + '/' + path).remove().then(function () { delete snap[path]; });
+  }
     return db.ref(path).remove().then(function () { delete snap[path]; });
   }
 
