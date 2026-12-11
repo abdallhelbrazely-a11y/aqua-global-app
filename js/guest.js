@@ -124,11 +124,16 @@
     close();
     /* the cart was built as a guest: hand it to the account that just signed in */
     var before = (state.session || {}).userId;
-    var cart = (state.carts && state.carts[before]) ? state.carts[before].slice() : [];
+    var keys = [before, 'guest'];
+    var cart = [];
+    keys.forEach(function (k) {
+      if (!k || !state.carts) return;
+      if (Array.isArray(state.carts[k]) && state.carts[k].length) cart = state.carts[k].slice();
+      state.carts[k] = [];
+    });
     var ok = window.__aquaAuth && window.__aquaAuth.signIn ? window.__aquaAuth.signIn(id) : false;
     if (ok) {
       state.carts[id] = cart;
-      if (before && before !== id) state.carts[before] = [];
       if (typeof persistOrWarn === 'function') persistOrWarn();
     }
     if (typeof toast === 'function') toast(ok ? 'أهلاً بيك — كمّل طلبك' : 'حصلت مشكلة في الدخول', ok ? 'ok' : 'err');
