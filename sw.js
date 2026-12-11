@@ -1,5 +1,5 @@
 /* Aqua Global — service worker (offline-first, no external requests) */
-const CACHE = 'aqua-global-v3-3';
+const CACHE = 'aqua-global-v3-4';
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const ASSETS = [
   './js/crm.js',
   './js/crm2.js',
   './js/ops.js',
+  './js/backup.js',
   './shop.html',
   './track.html',
   './manifest.webmanifest',
