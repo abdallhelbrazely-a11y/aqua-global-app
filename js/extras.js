@@ -227,6 +227,20 @@
     };
   }
 
+  function stripTags(s) { return String(s).replace(/<[^>]*>/g, ''); }
+
+  function refreshTotals() {
+    var sub = cartTotal();
+    var c = ui.coupon ? couponFor(sub) : null;
+    var net = Math.max(0, sub - (c ? c.amount : 0));
+    var tax = Math.round(net * Number((state.settings && state.settings.taxRate) || 0)) / 100;
+    var total = net + tax;
+    var row = document.querySelector('.sheet .total-row span:last-child');
+    if (row) row.innerHTML = money(total);
+    var btn = document.querySelector('.sheet form[data-form="checkout"] button[type="submit"]');
+    if (btn) btn.textContent = 'تأكيد الطلب · ' + stripTags(money(total));
+  }
+
   function injectCoupon() {
     var sheet = document.querySelector('.sheet');
     if (!sheet) return;
@@ -262,7 +276,8 @@
     var amount = c.type === 'fixed' ? Number(c.value || 0) : Math.round(sub * Number(c.value || 0)) / 100;
     amount = Math.max(0, Math.min(amount, sub));
     ui.coupon = { code: code, amount: amount };
-    if (msg) msg.textContent = 'الخصم: ' + money(amount) + ' — هيتخصم من الإجمالي عند تأكيد الطلب.';
+    if (msg) msg.innerHTML = 'الخصم: ' + money(amount) + ' — هيتخصم من الإجمالي عند تأكيد الطلب.';
+    refreshTotals();
     toast('اتطبق كود ' + code, 'ok');
   }
 
