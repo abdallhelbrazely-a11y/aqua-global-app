@@ -44,6 +44,22 @@
 <script src="js/screens-a.js" defer></script>
 <script src="js/screens-b.js" defer></script>
 <script src="js/sheets.js" defer></script>
-<script src="js/app.js" defer></script>
+<script src="js/app.js" defer></script><script>
+/* Firebase public web config. Public by design (it ships in every web client);
+   access to the data itself is controlled by the Realtime Database rules. */
+window.AQUA_FB_CONFIG = {
+  apiKey: "AIzaSyDxDGCXgT0UejfutkeJGWbPJQlqlFmcCbM",
+  authDomain: "aqua-global-f7311.firebaseapp.com",
+  databaseURL: "https://aqua-global-f7311-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "aqua-global-f7311",
+  storageBucket: "aqua-global-f7311.firebasestorage.app",
+  messagingSenderId: "984605225613",
+  appId: "1:984605225613:web:9d04392b33277e583e68c4"
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
+<script src="js/sync.js" defer></script>
 </body>
 </html>
