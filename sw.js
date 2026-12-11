@@ -1,5 +1,5 @@
 /* Aqua Global — service worker (offline-first, no external requests) */
-const CACHE = 'aqua-global-v3-6';
+const CACHE = 'aqua-global-v3-7';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './css/app.css',
   './css/print.css',
   './js/seed.js',
+  './js/noseed.js',
   './js/store.js',
   './js/ui.js',
   './js/guard.js',
@@ -22,6 +23,7 @@ const ASSETS = [
   './js/crm2.js',
   './js/ops.js',
   './js/backup.js',
+  './js/guest.js',
   './track.html',
   './manifest.webmanifest',
   './icons/favicon.svg',
@@ -59,8 +61,7 @@ self.addEventListener('fetch', (event) => {
   const isSdk = url.hostname === 'www.gstatic.com' && url.pathname.indexOf('/firebasejs/') === 0;
   if (url.origin !== location.origin && !isSdk) return;
 
-  /* navigations: network first, then the cached copy of that same page, so the
-     storefront and the app each open offline instead of showing the wrong shell */
+  /* navigations: network first, then the cached copy of that same page */
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).then((res) => {
@@ -68,7 +69,7 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true })
-        .then((r) => r || caches.match('./index.html') || caches.match('./app.html') || caches.match('./')))
+        .then((r) => r || caches.match('./index.html') || caches.match('./')))
     );
     return;
   }
