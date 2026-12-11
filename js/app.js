@@ -66,6 +66,8 @@ var actions = {
     ui.profileId = id; ui.tab='profile'; ui.threadId=null;
     render({animate:true, announce:'الملف الشخصي'});
   },
+  'cust-settings': function(){ openSheet({type:'cust-settings'}); },
+  'cust-login': function(){ if(window.__aquaGuestUI && window.__aquaGuestUI.open) window.__aquaGuestUI.open('login'); else goTab('profile'); },
   'notifs': function(){ goTab('notifs'); },
   'close-sheet': function(){ closeSheet(); },
   'confirm-yes': function(){
@@ -839,6 +841,7 @@ function boot(){
 
   renderSkeleton();
   setTimeout(function(){
+    if (me().role === 'client' && ui.tab === 'home') ui.tab = 'store';
     render({animate:true});
     onHash();
     if(res.recovered) toast('البيانات المحفوظة كانت تالفة، فبدأنا ببيانات تجريبية','err');
