@@ -15,7 +15,7 @@ var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','ي
 function nfmt(n){ return '<bdi>'+Number(n||0).toLocaleString('en-US')+'</bdi>'; }
 function money(n){ return nfmt(n)+' '+esc(state.settings.currency||'ج.م'); }
 function plainMoney(n){ return Number(n||0).toLocaleString('en-US')+' '+(state.settings.currency||'ج.م'); }
-function codeHTML(n){ return '<bdi>'+esc(n)+'</bdi>'; }
+function codeHTML(n){ return esc(n); } /* plain text: callers may escape the whole string */
 function phoneHTML(p){ return p ? '<bdi dir="ltr">'+esc(p)+'</bdi>' : '—'; }
 function timeHTML(d){ return '<bdi dir="ltr">'+p2(d.getHours())+':'+p2(d.getMinutes())+'</bdi>'; }
 function fmtDay(ts){
