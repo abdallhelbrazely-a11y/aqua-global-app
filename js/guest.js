@@ -131,7 +131,12 @@
       if (Array.isArray(state.carts[k]) && state.carts[k].length) cart = state.carts[k].slice();
       state.carts[k] = [];
     });
-    var ok = window.__aquaAuth && window.__aquaAuth.signIn ? window.__aquaAuth.signIn(id) : false;
+    var ok = false;
+    try {
+      if (window.__aquaAuth && window.__aquaAuth.signIn) window.__aquaAuth.signIn(id);
+      var nowMe = window.me ? window.me() : null;
+      ok = !!(nowMe && String(nowMe.id) === String(id) && !nowMe.guest);
+    } catch (e) { ok = false; }
     if (ok) {
       state.carts[id] = cart;
       if (typeof persistOrWarn === 'function') persistOrWarn();
