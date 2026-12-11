@@ -1,68 +1,351 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>أكوا جلوبال — الطلبات والصيانة</title>
-<meta name="description" content="تطبيق أكوا جلوبال لإدارة طلبات فلاتر المياه ومهام الصيانة — نسخة تجريبية محلية تعمل بدون إنترنت.">
+<title>أكوا جلوبال — فلاتر مياه وصيانة</title>
+<meta name="description" content="اتفرج على فلاتر المياه وخدمات الصيانة وأسعارها في أكوا جلوبال، اختار اللي محتاجه، وابعت طلبك.">
+<meta name="theme-color" content="#05060a">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#05060a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="أكوا جلوبال">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/print.css" media="print">
+<style>
+  :root { --bg:#05060a; --card:#111319; --line:#232733; --txt:#f2f4f8; --muted:#9aa3b2; --brand:#1f7bff; --ok:#22c55e; --err:#ef4444; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; min-height:100vh; }
+  .wrap { max-width:560px; margin:0 auto; padding:18px 14px 96px; }
+  .brand { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .logo { width:46px; height:46px; border-radius:14px; background:linear-gradient(140deg,#1f7bff,#0f9d6b); display:flex; align-items:center; justify-content:center; font-size:24px; }
+  h1 { font-size:19px; margin:0; }
+  .sub { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .cats { display:flex; gap:8px; overflow:auto; padding-bottom:6px; margin-bottom:10px; }
+  .cat { white-space:nowrap; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:#0b0d12; color:var(--txt); font-size:13px; font-family:inherit; }
+  .cat[aria-pressed=true] { background:var(--brand); border-color:var(--brand); color:#fff; font-weight:800; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .item { display:flex; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .item:first-child { border-top:0; }
+  .thumb { width:44px; height:44px; border-radius:12px; background:#0d1626; display:flex; align-items:center; justify-content:center; font-size:22px; flex:0 0 auto; }
+  .iname { font-weight:800; font-size:14.5px; }
+  .imeta { color:var(--muted); font-size:12px; margin-top:2px; }
+  .iprice { font-weight:800; color:#9cc3ff; font-size:14px; white-space:nowrap; }
+  .add { border:0; background:#12203a; color:#9cc3ff; border-radius:10px; padding:8px 12px; font-weight:800; font-family:inherit; font-size:13px; }
+  .add:disabled { opacity:.45; }
+  .bar { position:fixed; inset-inline:0; bottom:0; background:#0b0d12; border-top:1px solid var(--line); padding:12px 14px calc(12px + env(safe-area-inset-bottom)); }
+  .bar-in { max-width:560px; margin:0 auto; display:flex; gap:10px; align-items:center; }
+  .btn { border:0; border-radius:12px; background:var(--brand); color:#fff; font-weight:800; font-family:inherit; font-size:15px; padding:13px 18px; }
+  .btn[disabled] { opacity:.6; }
+  .btn.ghost { background:#151922; color:var(--txt); border:1px solid var(--line); }
+  .grow { flex:1; }
+  label { display:block; font-size:13px; font-weight:700; margin:12px 0 6px; }
+  input, textarea { width:100%; padding:12px; border-radius:12px; border:1px solid var(--line); background:#0b0d12; color:var(--txt); font-size:15px; font-family:inherit; }
+  textarea { min-height:80px; resize:vertical; }
+  .err { color:var(--err); font-size:13px; margin-top:10px; }
+  .note { color:var(--muted); font-size:12px; margin-top:14px; line-height:1.7; }
+  .done { text-align:center; padding:28px 12px; }
+  .big { font-size:46px; }
+  .code { display:inline-block; margin-top:10px; padding:6px 14px; border-radius:999px; background:#12203a; color:#9cc3ff; font-weight:800; letter-spacing:1px; }
+  .line { display:flex; justify-content:space-between; font-size:13.5px; padding:6px 0; border-top:1px solid var(--line); }
+  .qty { display:inline-flex; align-items:center; gap:8px; }
+  .qty button { width:30px; height:30px; border-radius:9px; border:1px solid var(--line); background:#151922; color:var(--txt); font-size:16px; font-weight:800; font-family:inherit; }
+  .hidden { display:none !important; }
+  .enter { margin-inline-start:auto; font-size:12.5px; color:var(--muted); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:7px 12px; white-space:nowrap; }
+</style>
 </head>
 <body>
-<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
-<div id="app">
-  <header id="hdr" class="hdr"></header>
-  <main id="main" tabindex="-1"></main>
-  <div id="cart-host"></div>
-  <nav id="nav" class="nav" aria-label="التنقل الرئيسي"></nav>
-</div>
-<div id="layers"></div>
-<div id="print-area" aria-hidden="true"></div>
-<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
-<div id="announcer" class="sr-only" aria-live="polite"></div>
-<noscript>
-  <div style="padding:28px;text-align:center;font-family:sans-serif">
-    <h1>أكوا جلوبال</h1>
-    <p>التطبيق محتاج تفعيل الجافاسكريبت عشان يشتغل.</p>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">💧</div>
+    <div>
+      <h1>أكوا جلوبال</h1>
+      <div class="sub">فلاتر مياه وصيانة — اتفرج واختار</div>
+    </div>
+    <a class="enter" href="app.html">دخول المحل</a>
   </div>
-</noscript>
-<script src="js/seed.js" defer></script>
-<script src="js/store.js" defer></script>
-<script src="js/ui.js" defer></script>
-<script src="js/charts.js" defer></script>
-<script src="js/qrcode.js" defer></script>
-<script src="js/screens-a.js" defer></script>
-<script src="js/screens-b.js" defer></script>
-<script src="js/sheets.js" defer></script>
-<script src="js/app.js" defer></script><script>
-/* Firebase public web config. Public by design (it ships in every web client);
-   access to the data itself is controlled by the Realtime Database rules. */
-window.AQUA_FB_CONFIG = {
-  apiKey: "AIzaSyDxDGCXgT0UejfutkeJGWbPJQlqlFmcCbM",
-  authDomain: "aqua-global-f7311.firebaseapp.com",
-  databaseURL: "https://aqua-global-f7311-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "aqua-global-f7311",
-  storageBucket: "aqua-global-f7311.firebasestorage.app",
-  messagingSenderId: "984605225613",
-  appId: "1:984605225613:web:9d04392b33277e583e68c4"
-};
+
+  <div id="shop-view">
+    <div class="cats" id="cats"></div>
+    <div class="card" id="items"><div class="sub">بيحمّل الأصناف…</div></div>
+    <div class="note">الأسعار المعروضة هي أسعار المتجر. لو محتاج حاجة مش موجودة، اكتبها في ملاحظات الطلب.</div>
+  </div>
+
+  <div id="details-view" class="hidden">
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:8px">ملخص طلبك</div>
+      <div id="summary"></div>
+      <div style="margin-top:10px;font-weight:800" id="total-line"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div style="font-weight:800">بياناتك عشان نكلمك</div>
+      <label for="f-name">الاسم</label>
+      <input id="f-name" maxlength="40" autocomplete="name" placeholder="اسمك">
+      <label for="f-phone">رقم الموبايل</label>
+      <input id="f-phone" type="tel" inputmode="numeric" maxlength="15" dir="ltr" placeholder="01xxxxxxxxx">
+      <label for="f-address">العنوان (اختياري)</label>
+      <input id="f-address" maxlength="120" placeholder="المنطقة، الشارع">
+      <label for="f-ref">كود إحالة (اختياري)</label>
+      <input id="f-ref" maxlength="12" dir="ltr" placeholder="AQ1234">
+      <label for="f-note">ملاحظات (اختياري)</label>
+      <textarea id="f-note" maxlength="300" placeholder="مثلاً: التركيب بعد العصر"></textarea>
+      <div class="err" id="err" role="alert"></div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn grow" id="send">إرسال الطلب</button>
+        <button class="btn ghost" id="back">رجوع</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="done-view" class="card done hidden">
+    <div class="big">✅</div>
+    <h2 style="margin:6px 0 4px;font-size:18px">وصلنا طلبك</h2>
+    <div class="sub">هنكلمك على الرقم اللي كتبته في أقرب وقت.</div>
+    <div class="code" id="code-out"></div>
+    <div class="note">لو حابب تضيف حاجة، ابعت طلب تاني بنفس الطريقة.</div>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="grow">
+      <div style="font-size:12px;color:var(--muted)" id="cart-count">السلة فاضية</div>
+      <div style="font-weight:800" id="cart-total">0 ج.م</div>
+    </div>
+    <button class="btn" id="checkout" disabled>كمّل الطلب</button>
+  </div>
+</div>
+
+<script>
+/* Storefront at the site root: reads only the product list, writes one request. */
+(function () {
+  var CFG = {
+    apiKey: "AIzaSyDxDGCXgT0UejfutkeJGWbPJQlqlFmcCbM",
+    databaseURL: "https://aqua-global-f7311-default-rtdb.europe-west1.firebasedatabase.app"
+  };
+  var cart = {};
+  var products = [];
+  var cat = 'الكل';
+  var tokenPromise = null;
+  var currency = 'ج.م';
+
+  function el(id) { return document.getElementById(id); }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  function signIn() {
+    if (tokenPromise) return tokenPromise;
+    tokenPromise = fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + CFG.apiKey, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (r) { if (!r.ok) throw new Error('auth'); return r.json(); })
+      .then(function (d) { if (!d.idToken) throw new Error('auth'); return d.idToken; })
+      .catch(function (e) { tokenPromise = null; throw e; });
+    return tokenPromise;
+  }
+
+  function put(path, value, token) {
+    return fetch(CFG.databaseURL + path + '.json?auth=' + encodeURIComponent(token), {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value)
+    }).then(function (r) { if (!r.ok) throw new Error('write ' + r.status); return r.json(); });
+  }
+
+  function reserveCode(token) {
+    var tries = 0;
+    function attempt() {
+      return fetch(CFG.databaseURL + '/shops/aqua/seq/order.json?auth=' + encodeURIComponent(token), {
+        headers: { 'X-Firebase-ETag': 'true' }
+      }).then(function (r) {
+        var etag = r.headers.get('ETag');
+        return r.json().then(function (cur) {
+          var next = (Number(cur) || 1000) + 1;
+          return fetch(CFG.databaseURL + '/shops/aqua/seq/order.json?auth=' + encodeURIComponent(token), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'if-match': etag },
+            body: String(next)
+          }).then(function (p) {
+            if (p.ok) return next;
+            if (tries++ < 5) return attempt();
+            return 0;
+          });
+        });
+      }).catch(function () { return 0; });
+    }
+    return attempt();
+  }
+
+  function referral(token, code) {
+    if (!code) return Promise.resolve(null);
+    return fetch(CFG.databaseURL + '/shops/aqua/settings/crm/referrals/' + encodeURIComponent(code.toUpperCase()) + '.json?auth=' + encodeURIComponent(token))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  function loadProducts() {
+    return signIn().then(function (token) {
+      return fetch(CFG.databaseURL + '/shops/aqua/products.json?auth=' + encodeURIComponent(token));
+    }).then(function (r) {
+      if (!r.ok) throw new Error('read');
+      return r.json();
+    }).then(function (data) {
+      products = Object.keys(data || {}).map(function (k) {
+        var p = data[k] || {};
+        p.id = p.id || k;
+        return p;
+      }).filter(function (p) { return p.name && Number(p.price) > 0; });
+      renderCats();
+      renderItems();
+    }).catch(function () {
+      el('items').innerHTML = '<div class="sub">مش قادر أحمّل الأصناف دلوقتي. جرّب تحدّث الصفحة.</div>';
+    });
+  }
+
+  function renderCats() {
+    var cats = ['الكل'];
+    products.forEach(function (p) { if (p.cat && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+    el('cats').innerHTML = cats.map(function (c) {
+      return '<button class="cat" data-cat="' + c.replace(/"/g, '') + '" aria-pressed="' + (c === cat) + '">' + c + '</button>';
+    }).join('');
+  }
+
+  function icon(p) {
+    var map = { filter: '🚰', drop: '💧', box: '📦', wrench: '🔧' };
+    return map[p.icon] || '💧';
+  }
+
+  function renderItems() {
+    var list = products.filter(function (p) { return cat === 'الكل' || p.cat === cat; });
+    if (!list.length) { el('items').innerHTML = '<div class="sub">مفيش أصناف في القسم ده.</div>'; return; }
+    el('items').innerHTML = list.map(function (p) {
+      var qty = cart[p.id] || 0;
+      var out = Number(p.stock || 0) <= 0;
+      return '<div class="item">' +
+        '<div class="thumb">' + icon(p) + '</div>' +
+        '<div class="grow"><div class="iname">' + esc(p.name) + '</div>' +
+          '<div class="imeta">' + esc(p.desc || p.cat || '') + (out ? ' · خلص مؤقتاً' : '') + '</div></div>' +
+        '<div style="text-align:end"><div class="iprice">' + fmt(p.price) + ' ' + esc(currency) + '</div>' +
+        (qty ? '<div class="qty" style="margin-top:6px"><button data-dec="' + p.id + '">−</button><span>' + qty + '</span><button data-inc="' + p.id + '">+</button></div>'
+             : '<button class="add" data-inc="' + p.id + '"' + (out ? ' disabled' : '') + ' style="margin-top:6px">أضف</button>') +
+        '</div></div>';
+    }).join('');
+    updateBar();
+  }
+
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  }); }
+
+  function cartLines() {
+    return Object.keys(cart).map(function (id) {
+      var p = products.filter(function (x) { return x.id === id; })[0];
+      if (!p || !cart[id]) return null;
+      return { id: id, name: p.name, price: Number(p.price), qty: cart[id] };
+    }).filter(Boolean);
+  }
+  function cartTotal() { return cartLines().reduce(function (s, l) { return s + l.price * l.qty; }, 0); }
+  function cartCount() { return cartLines().reduce(function (s, l) { return s + l.qty; }, 0); }
+
+  function updateBar() {
+    var n = cartCount();
+    el('cart-count').textContent = n ? n + ' صنف في السلة' : 'السلة فاضية';
+    el('cart-total').textContent = fmt(cartTotal()) + ' ' + currency;
+    el('checkout').disabled = !n;
+  }
+
+  function showDetails() {
+    var lines = cartLines();
+    if (!lines.length) return;
+    el('summary').innerHTML = lines.map(function (l) {
+      return '<div class="line"><span>' + esc(l.name) + ' × ' + l.qty + '</span><span>' + fmt(l.price * l.qty) + ' ' + esc(currency) + '</span></div>';
+    }).join('');
+    el('total-line').textContent = 'الإجمالي: ' + fmt(cartTotal()) + ' ' + currency;
+    el('shop-view').classList.add('hidden');
+    el('details-view').classList.remove('hidden');
+    el('bar').classList.add('hidden');
+    window.scrollTo(0, 0);
+  }
+
+  function backToShop() {
+    el('details-view').classList.add('hidden');
+    el('shop-view').classList.remove('hidden');
+    el('bar').classList.remove('hidden');
+  }
+
+  function submit() {
+    var name = (el('f-name').value || '').trim();
+    var phone = (el('f-phone').value || '').replace(/[\s-]/g, '');
+    var address = (el('f-address').value || '').trim();
+    var note = (el('f-note').value || '').trim();
+    var refCode = (el('f-ref').value || '').trim().toUpperCase();
+    el('err').textContent = '';
+    if (name.length < 3) { el('err').textContent = 'اكتب اسمك (3 حروف على الأقل)'; return; }
+    if (!/^01\d{9}$/.test(phone)) { el('err').textContent = 'رقم الموبايل لازم 11 رقم ويبدأ بـ 01'; return; }
+    var lines = cartLines();
+    if (!lines.length) { el('err').textContent = 'السلة فاضية'; return; }
+
+    el('send').disabled = true;
+    el('send').textContent = 'ببيبعت…';
+    var now = Date.now();
+    var total = cartTotal();
+    var userId = 'u_web_' + now.toString(36) + Math.random().toString(36).slice(2, 5);
+    var orderId = 'o_web_' + now.toString(36) + Math.random().toString(36).slice(2, 5);
+    var user = { id: userId, name: name, phone: phone, role: 'client', active: true, address: address, joinedAt: now, source: 'web' };
+    var order = {
+      id: orderId, code: 0, clientId: userId,
+      items: lines.map(function (l) { return { pid: l.id, name: l.name, price: l.price, qty: l.qty }; }),
+      total: total, status: 'new', createdAt: now, address: address, techId: null,
+      note: note, source: 'web', history: [{ status: 'new', at: now, by: null }], rating: null
+    };
+
+    signIn().then(function (token) {
+      return referral(token, refCode).then(function (ref) {
+        if (refCode && !ref) return 'badref';
+        if (ref && Number(ref.percent) > 0) {
+          var pct = Number(ref.percent);
+          order.discount = Math.round(total * pct / 100);
+          order.total = total - order.discount;
+          order.refCode = refCode;
+          order.refOwnerId = ref.ownerId || null;
+        }
+        return reserveCode(token).then(function (code) {
+          order.code = code || 0;
+          return put('/shops/aqua/users/' + userId, user, token).then(function () {
+            return put('/shops/aqua/orders/' + orderId, order, token);
+          }).then(function () { return 'ok'; });
+        });
+      });
+    }).then(function (res) {
+      if (res === 'badref') {
+        el('send').disabled = false;
+        el('send').textContent = 'إرسال الطلب';
+        el('err').textContent = 'كود الإحالة مش صحيح';
+        return;
+      }
+      el('details-view').classList.add('hidden');
+      el('done-view').classList.remove('hidden');
+      el('code-out').textContent = 'طلبك رقم ' + (order.code || '') + ' — هنكلمك على ' + phone +
+        (order.discount ? ' · خصم إحالة ' + fmt(order.discount) + ' ' + currency : '');
+      window.scrollTo(0, 0);
+    }).catch(function () {
+      el('send').disabled = false;
+      el('send').textContent = 'إرسال الطلب';
+      el('err').textContent = 'مش قادر أبعت الطلب دلوقتي. اتأكد من النت وحاول تاني.';
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.cat) { cat = t.dataset.cat; renderCats(); renderItems(); return; }
+    if (t.dataset.inc) { var id = t.dataset.inc; cart[id] = (cart[id] || 0) + 1; renderItems(); return; }
+    if (t.dataset.dec) {
+      var id2 = t.dataset.dec;
+      cart[id2] = (cart[id2] || 0) - 1;
+      if (cart[id2] <= 0) delete cart[id2];
+      renderItems();
+      return;
+    }
+  });
+  el('checkout').addEventListener('click', showDetails);
+  el('back').addEventListener('click', backToShop);
+  el('send').addEventListener('click', submit);
+
+  loadProducts();
+})();
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
-<script src="js/sync-fix.js" defer></script>
-<script src="js/sync.js" defer></script>
-<script src="js/auth.js" defer></script>
-<script src="js/profit.js" defer></script><script src="js/billing.js" defer></script><script src="js/inventory.js" defer></script><script src="js/crm.js" defer></script><script src="js/crm2.js" defer></script><script src="js/ops.js" defer></script><script src="js/backup.js" defer></script>
 </body>
 </html>
