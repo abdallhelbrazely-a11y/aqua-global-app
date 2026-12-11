@@ -123,43 +123,45 @@
 
   function finish(id) {
     close();
-    /* the cart was built as a guest: hand it to the account that just signed in */
-    var before = (state.session || {}).userId;
-    var keys = [before, 'guest'];
     var cart = [];
-    keys.forEach(function (k) {
-      if (!k || !state.carts) return;
-      if (Array.isArray(state.carts[k]) && state.carts[k].length) cart = state.carts[k].slice();
-      state.carts[k] = [];
-    });
-    var ok = false;
     try {
-      if (window.__aquaAuth && window.__aquaAuth.signIn) window.__aquaAuth.signIn(id);
-      var nowMe = window.me ? window.me() : null;
-      ok = !!(nowMe && String(nowMe.id) === String(id) && !nowMe.guest);
-    } catch (e) { ok = false; }
-    if (ok) {
-      state.carts[id] = cart;
-      if (typeof persistOrWarn === 'function') persistOrWarn();
-    }
-    if (typeof toast === 'function') toast(ok ? 'أهلاً بيك — كمّل طلبك' : 'حصلت مشكلة في الدخول', ok ? 'ok' : 'err');
+      var keys = ['guest', (state.session || {}).userId];
+      Object.keys(state.carts || {}).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+      keys.forEach(function (k) {
+        if (!k || !state.carts || !Array.isArray(state.carts[k])) return;
+        if (state.carts[k].length) cart = state.carts[k].slice();
+        if (k === 'guest') state.carts[k] = [];
+      });
+    } catch (e) { cart = []; }
     var data = pending;
     pending = null;
-    if (ok && data && window.forms && window.forms['checkout']) {
-      setTimeout(function () {
-        try { if (pendingCart && pendingCart.length) { state.carts[id] = pendingCart.slice(); if (typeof persistOrWarn === 'function') persistOrWarn(); } } catch (e) {}
+    try { if (window.__aquaAuth && window.__aquaAuth.signIn) window.__aquaAuth.signIn(id); } catch (e) {}
+    var tries = 0;
+    (function settle() {
+      tries++;
+      var m = window.me ? window.me() : null;
+      var signed = !!(m && String(m.id) === String(id) && !m.guest);
+      if (signed) {
+        try { state.carts[id] = cart.slice(); if (typeof persistOrWarn === 'function') persistOrWarn(); } catch (e) {}
+        if (typeof toast === 'function') toast('أهلاً بيك — كمّل طلبك', 'ok');
+        if (data && window.forms && window.forms['checkout']) {
+          setTimeout(function () {
+            try { state.carts[id] = cart.slice(); } catch (e) {}
             var f = document.createElement('form');
-        Object.keys(data).forEach(function (k) {
-          var i = document.createElement('input');
-          i.name = k;
-          i.value = data[k];
-          f.appendChild(i);
-        });
-        document.body.appendChild(f);
-        try { window.forms['checkout'](f); } catch (e) { if (typeof toast === 'function') toast('مش قادر أكمّل الطلب', 'err'); }
-        if (f.parentNode) f.parentNode.removeChild(f);
-      }, 500);
-    }
+            Object.keys(data).forEach(function (k) {
+              var el2 = document.createElement('input');
+              el2.name = k; el2.value = data[k]; f.appendChild(el2);
+            });
+            document.body.appendChild(f);
+            try { window.forms['checkout'](f); } catch (e) { if (typeof toast === 'function') toast('مش قادر أكمّل الطلب', 'err'); }
+            if (f.parentNode) f.parentNode.removeChild(f);
+          }, 800);
+        }
+        return;
+      }
+      if (tries < 30) { setTimeout(settle, 200); return; }
+      if (typeof toast === 'function') toast('حصلت مشكلة في الدخول', 'err');
+    })();
   }
 
   function install() {
