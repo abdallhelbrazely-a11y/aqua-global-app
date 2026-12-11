@@ -1,82 +1,45 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<!doctype html>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>أكوا جلوبال — فلاتر مياه وصيانة</title>
-<meta name="description" content="اطلب فلتر مياه أو صيانة من أكوا جلوبال، وتابع طلباتك من نفس المكان.">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#05060a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c10">
+<title>Aqua Global</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="أكوا جلوبال">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/app.css?v=38">
-<link rel="stylesheet" href="css/print.css?v=38" media="print">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=11">
+<style>
+  html,body{background:#07090d}
+  #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px}
+</style>
 </head>
 <body>
-<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
-<div id="app">
-  <header id="hdr" class="hdr"></header>
-  <main id="main" tabindex="-1"></main>
-  <div id="cart-host"></div>
-  <nav id="nav" class="nav" aria-label="التنقل الرئيسي"></nav>
-</div>
-<div id="layers"></div>
-<div id="print-area" aria-hidden="true"></div>
-<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
-<div id="announcer" class="sr-only" aria-live="polite"></div>
-<noscript>
-  <div style="padding:28px;text-align:center;font-family:sans-serif">
-    <h1>أكوا جلوبال</h1>
-    <p>التطبيق محتاج تفعيل الجافاسكريبت عشان يشتغل.</p>
-  </div>
-</noscript>
-<script src="js/seed.js?v=38" defer></script>
-<script src="js/noseed.js?v=38" defer></script>
-<script src="js/store.js?v=38" defer></script>
-<script src="js/ui.js?v=38" defer></script>
-<script src="js/guard.js?v=38" defer></script>
-<script src="js/charts.js?v=38" defer></script>
-<script src="js/qrcode.js?v=38" defer></script>
-<script src="js/screens-a.js?v=38" defer></script>
-<script src="js/screens-b.js?v=38" defer></script>
-<script src="js/sheets.js?v=38" defer></script>
-<script src="js/app.js?v=38" defer></script><script>
-/* Firebase public web config. Public by design (it ships in every web client);
-   access to the data itself is controlled by the Realtime Database rules. */
-window.AQUA_FB_CONFIG = {
-  apiKey: "AIzaSyDxDGCXgT0UejfutkeJGWbPJQlqlFmcCbM",
-  authDomain: "aqua-global-f7311.firebaseapp.com",
-  databaseURL: "https://aqua-global-f7311-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "aqua-global-f7311",
-  storageBucket: "aqua-global-f7311.firebasestorage.app",
-  messagingSenderId: "984605225613",
-  appId: "1:984605225613:web:9d04392b33277e583e68c4"
-};
-</script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
-<script src="js/sync-fix.js?v=38" defer></script>
-<script src="js/sync.js?v=38" defer></script>
-<script src="js/auth.js?v=38" defer></script>
-<script src="js/profit.js?v=38" defer></script><script src="js/billing.js?v=38" defer></script><script src="js/inventory.js?v=38" defer></script><script src="js/crm.js?v=38" defer></script><script src="js/crm2.js?v=38" defer></script><script src="js/ops.js?v=38" defer></script><script src="js/backup.js?v=38" defer></script><script src="js/guest.js?v=40" defer></script>
+<div id="boot">جارٍ التحميل…</div>
+<div id="app"></div>
+<script src="js/store.js?v=11"></script>
+<script src="js/sync.js?v=11"></script>
+<script src="js/sync-fix.js?v=11"></script>
+<script src="js/noseed.js?v=3"></script>
+<script src="js/inventory.js?v=11"></script>
+<script src="js/crm.js?v=11"></script>
+<script src="js/crm2.js?v=11"></script>
+<script src="js/ops.js?v=11"></script>
+<script src="js/backup.js?v=11"></script>
+<script src="js/billing.js?v=11"></script>
+<script src="js/profit.js?v=11"></script>
+<script src="js/auth.js?v=15"></script>
+<script src="js/guest.js?v=41"></script>
+<script src="js/guard.js?v=4"></script>
+<script src="js/ui.js?v=14"></script>
 <script>
-/* the printed shop QR should open this page, the customer entry point */
-window.addEventListener('load', function () {
-  if (typeof qrPayload === 'function') {
-    var orig = qrPayload;
-    window.qrPayload = function (kind, obj) {
-      if (kind === 'shop') return location.origin + location.pathname.replace(/[^/]*$/, '');
-      return orig(kind, obj);
-    };
-  }
-});
+  window.addEventListener('error', function (e) {
+    var b = document.getElementById('boot');
+    if (b) { b.textContent = 'حصل خطأ في التحميل — افتح الصفحة تاني'; }
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.getElementById('boot');
+    if (b && window.render) { b.style.display = 'none'; }
+  });
 </script>
 </body>
 </html>
