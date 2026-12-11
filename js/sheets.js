@@ -95,6 +95,125 @@ function jobSheet(id){
     '<div style="font-size:12.5px;color:var(--muted)">مهمة رقم '+codeHTML(j.code)+'</div></div>'+statusPill(j.status, JOB_STATUS)+'</div>';
   if(j.desc) body += '<div class="card flat" style="padding:12px;margin-bottom:10px;font-size:13.5px;line-height:1.6">'+esc(j.desc)+'</div>';
   body += '<div class="kv"><span class="k">الموعد</span><span class="v">'+fmtDateStr(j.date)+' · '+esc(j.slot||'—')+'</span></div>';
+  body += '<div class="kv"><span class="k">العميل</span><span class="v">'+esc(c?c.name:(j.clientName||'—'))+'</span></div>';
+  var jobPhone = (c && c.phone) ? c.phone : (j.clientPhone || '');
+  if(jobPhone) body += '<div class="kv"><span class="k">التليفون</span><span class="v"><a href="tel:'+esc(jobPhone)+'">'+phoneHTML(jobPhone)+'</a></span></div>';
+  if(c && c.address) body += '<div class="kv"><span class="k">العنوان</span><span class="v" style="max-width:62%">'+esc(c.address)+'</span></div>';
+  body += '<div class="kv"><span class="k">الفني</span><span class="v">'+esc(tech?tech.name:'لم يُعيَّن')+'</span></div>';
+  if(j.closedNote) body += '<div class="kv"><span class="k">تقرير الإغلاق</span><span class="v" style="max-width:62%">'+esc(j.closedNote)+'</span></div>';
+  if(j.rating) body += '<div class="kv"><span class="k">تقييم العميل</span><span class="v">'+starsHTML(j.rating)+'</span></div>';
+
+  var acts = '';
+  if(u.role==='technician'){
+    if(!j.techId && j.status==='new') acts += '<button class="btn block" style="margin-top:14px" data-act="job-accept" data-id="'+j.id+'">قبول المهمة</button>';
+    else if(j.techId===u.id){
+      if(j.status==='accepted') acts += '<button class="btn block" style="margin-top:14px" data-act="job-start" data-id="'+j.id+'">بدء التنفيذ</button>';
+      if(j.status==='accepted'||j.status==='inprogress'){
+        acts += '<form data-form="job-close" novalidate style="margin-top:14px">'+
+          '<input type="hidden" name="id" value="'+j.id+'">'+
+          '<div class="field"><label for="job-note">تقرير الإغلاق</label>'+
+          '<textarea class="textarea" id="job-note" name="note" maxlength="300" placeholder="اتعمل إيه في الزيارة؟">'+esc(j.closedNote||'')+'</textarea></div>'+
+          '<button class="btn ok block" type="submit">إغلاق المهمة</button></form>';
+      }
+    }
+    acts += '<button class="btn soft block" style="margin-top:8px" data-act="message-user" data-id="'+j.clientId+'">'+icon('chat',17)+' رسالة للعميل</button>';
+  } else if(u.role==='admin'){
+    acts += '<div class="field" style="margin-top:14px"><label for="assign-job-tech">تعيين فني</label>'+
+      '<select class="select" id="assign-job-tech" data-change="assign-job-tech" data-id="'+j.id+'">'+
+      '<option value="">بدون فني</option>'+technicians().map(function(t){
+        return '<option value="'+t.id+'"'+(j.techId===t.id?' selected':'')+'>'+esc(t.name)+'</option>';
+      }).join('')+'</select></div>';
+    if(j.status!=='done' && j.status!=='cancelled'){
+      acts += '<form data-form="job-close" novalidate>'+
+        '<input type="hidden" name="id" value="'+j.id+'">'+
+        '<div class="field"><label for="job-note">تقرير الإغلاق</label>'+
+        '<textarea class="textarea" id="job-note" name="note" maxlength="300" placeholder="ملاحظات الفني">'+esc(j.closedNote||'')+'</textarea></div>'+
+        '<button class="btn ok block" type="submit">إغلاق المهمة</button></form>';
+    }
+    acts += '<div class="btn-row" style="margin-top:8px">'+
+      '<button class="btn soft" data-act="message-user" data-id="'+j.clientId+'">رسالة للعميل</button>'+
+      '<button class="btn danger" data-act="job-cancel" data-id="'+j.id+'">إلغاء</button></div>';
+  } else {
+    if(j.status==='new'||j.status==='accepted') acts += '<button class="btn danger block" style="margin-top:14px" data-act="job-cancel" data-id="'+j.id+'">إلغاء الطلب</button>';
+    if(j.status==='done' && !j.rating) acts += '<button class="btn block" style="margin-top:14px" data-act="rate-job" data-id="'+j.id+'">'+icon('star',17)+' قيّم الزيارة</button>';
+    acts += '<button class="btn soft block" style="margin-top:8px" data-act="chat-with-shop">'+icon('chat',17)+' كلّم المتجر</button>';
+  }
+  return sheetShell('تفاصيل المهمة', body+acts);
+}
+
+/* ---------- user ---------- */function orderSheet(id){
+  var o = orderById(id);
+  if(!o) return sheetShell('الطلب', emptyBox('box','الطلب مش موجود','يمكن اتحذف.'));
+  var u = me(), c = userById(o.clientId), tech = o.techId ? userById(o.techId) : null;
+  var taxRate = Number(state.settings.taxRate||0);
+  var tax = Math.round(o.total*taxRate)/100;
+  var body = '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px">'+
+    '<div><div style="font-size:19px;font-weight:800">طلب رقم '+codeHTML(o.code)+'</div>'+
+    '<div style="font-size:12.5px;color:var(--muted)">'+fmtDay(o.createdAt)+'</div></div>'+statusPill(o.status)+'</div>';
+
+  body += '<div class="list" style="background:var(--surface-2);border-color:transparent">'+o.items.map(function(it){
+    return '<div class="row" style="padding:10px 12px;min-height:auto"><div class="row-main">'+
+      '<div class="row-title" style="font-size:13.5px">'+esc(it.name)+'</div>'+
+      '<div class="row-sub">'+nfmt(it.qty)+' × '+money(it.price)+'</div></div>'+
+      '<div class="row-end" style="color:var(--text);font-weight:800;font-size:13.5px">'+money(it.qty*it.price)+'</div></div>';
+  }).join('')+'</div>';
+  if(tax) body += '<div class="kv" style="margin-top:8px"><span class="k">ضريبة '+nfmt(taxRate)+'%</span><span class="v">'+money(tax)+'</span></div>';
+  body += '<div class="total-row"><span>الإجمالي</span><span>'+money(o.total + tax)+'</span></div>';
+
+  body += '<div class="kv"><span class="k">العميل</span><span class="v">'+esc(c?c.name:'—')+'</span></div>';
+  if(c && c.phone) body += '<div class="kv"><span class="k">التليفون</span><span class="v"><a href="tel:'+esc(c.phone)+'">'+phoneHTML(c.phone)+'</a></span></div>';
+  body += '<div class="kv"><span class="k">العنوان</span><span class="v" style="max-width:62%">'+esc(o.address||'—')+'</span></div>';
+  if(o.note) body += '<div class="kv"><span class="k">ملاحظات</span><span class="v" style="max-width:62%">'+esc(o.note)+'</span></div>';
+  body += '<div class="kv"><span class="k">الفني المسؤول</span><span class="v">'+esc(tech?tech.name:'لم يُعيَّن')+'</span></div>';
+  if(o.rating) body += '<div class="kv"><span class="k">تقييم العميل</span><span class="v">'+starsHTML(o.rating)+'</span></div>';
+
+  body += '<div class="sec-title" style="margin:18px 2px 8px">مسار الطلب</div><div class="tl">'+
+    orderTimeline(o).map(function(s){
+      return '<div class="tl-item'+(s.pending?' dim':'')+'"><div class="tl-t">'+esc(s.label)+'</div>'+
+        '<div class="tl-s">'+(s.at?fmtDay(s.at):'لسه')+'</div></div>';
+    }).join('')+'</div>';
+
+  var acts = '';
+  if(u.role==='admin'){
+    var idx = ORDER_FLOW.indexOf(o.status);
+    if(o.status!=='cancelled' && o.status!=='delivered'){
+      var next = ORDER_FLOW[Math.min(idx+1, ORDER_FLOW.length-1)];
+      if(next!==o.status) acts += '<button class="btn block" style="margin-top:14px" data-act="order-next" data-id="'+o.id+'">تحويل إلى: '+ORDER_STATUS[next].label+'</button>';
+    }
+    acts += '<div class="field" style="margin-top:14px"><label for="assign-tech">تعيين فني للطلب</label>'+
+      '<select class="select" id="assign-tech" data-change="assign-tech" data-id="'+o.id+'">'+
+      '<option value="">بدون فني</option>'+technicians().map(function(t){
+        return '<option value="'+t.id+'"'+(o.techId===t.id?' selected':'')+'>'+esc(t.name)+'</option>';
+      }).join('')+'</select></div>';
+    acts += '<div class="btn-row" style="margin-top:4px">'+
+      '<button class="btn soft" data-act="message-user" data-id="'+o.clientId+'">'+icon('chat',17)+' رسالة</button>'+
+      '<button class="btn danger" data-act="order-cancel" data-id="'+o.id+'">إلغاء</button></div>';
+  } else if(u.role==='technician'){
+    if(!o.techId) acts += '<button class="btn block" style="margin-top:14px" data-act="order-claim" data-id="'+o.id+'">أنا هعمل الطلب ده</button>';
+    else if(o.techId===u.id && o.status!=='delivered' && o.status!=='cancelled')
+      acts += '<button class="btn ok block" style="margin-top:14px" data-act="order-next" data-id="'+o.id+'">تم التسليم</button>';
+    acts += '<button class="btn soft block" style="margin-top:8px" data-act="message-user" data-id="'+o.clientId+'">'+icon('chat',17)+' رسالة للعميل</button>';
+  } else {
+    if(o.status==='new'||o.status==='confirmed') acts += '<button class="btn danger block" style="margin-top:14px" data-act="order-cancel" data-id="'+o.id+'">إلغاء الطلب</button>';
+    if(o.status==='delivered' && !o.rating) acts += '<button class="btn block" style="margin-top:14px" data-act="rate-order" data-id="'+o.id+'">'+icon('star',17)+' قيّم الطلب</button>';
+    acts += '<button class="btn soft block" style="margin-top:8px" data-act="chat-with-shop">'+icon('chat',17)+' كلّم المتجر</button>';
+  }
+  acts += '<div class="btn-row" style="margin-top:8px">'+
+    '<button class="btn soft" data-act="print-order" data-id="'+o.id+'">'+icon('print',17)+' فاتورة PDF</button>'+
+    '<button class="btn soft" data-act="open-qr" data-id="'+o.id+'">'+icon('qr',17)+' كود QR</button></div>';
+  return sheetShell('تفاصيل الطلب', body+acts);
+}
+
+/* ---------- job ---------- */
+function jobSheet(id){
+  var j = jobById(id);
+  if(!j) return sheetShell('المهمة', emptyBox('wrench','المهمة مش موجودة','يمكن اتحذفت.'));
+  var u = me(), c = userById(j.clientId), tech = j.techId ? userById(j.techId) : null;
+  var body = '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px">'+
+    '<div><div style="font-size:19px;font-weight:800">'+esc(j.type)+'</div>'+
+    '<div style="font-size:12.5px;color:var(--muted)">مهمة رقم '+codeHTML(j.code)+'</div></div>'+statusPill(j.status, JOB_STATUS)+'</div>';
+  if(j.desc) body += '<div class="card flat" style="padding:12px;margin-bottom:10px;font-size:13.5px;line-height:1.6">'+esc(j.desc)+'</div>';
+  body += '<div class="kv"><span class="k">الموعد</span><span class="v">'+fmtDateStr(j.date)+' · '+esc(j.slot||'—')+'</span></div>';
   body += '<div class="kv"><span class="k">العميل</span><span class="v">'+esc(c?c.name:'—')+'</span></div>';
   var jobPhone = (c && c.phone) ? c.phone : (j.clientPhone || '');
   if(jobPhone) body += '<div class="kv"><span class="k">التليفون</span><span class="v"><a href="tel:'+esc(jobPhone)+'">'+phoneHTML(jobPhone)+'</a></span></div>';
