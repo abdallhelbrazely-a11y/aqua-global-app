@@ -1,0 +1,28 @@
+/* Print stylesheet — invoice, QR label and report only */
+#print-area{display:block}
+@page{size:A4;margin:14mm}
+body.printing{background:#fff !important;display:block !important}
+body.printing #app,
+body.printing #layers,
+body.printing #toasts,
+body.printing #announcer,
+body.printing .skip{display:none !important}
+body.printing #print-area{display:block !important}
+
+.inv{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#111;direction:rtl;max-width:190mm;margin:0 auto;padding:6mm 0}
+.inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10mm;border-bottom:2px solid #111;padding-bottom:6mm;margin-bottom:6mm}
+.inv-shop{font-size:22pt;font-weight:800;letter-spacing:-.5pt}
+.inv-num{text-align:left;font-size:11pt}
+.inv-code{font-size:18pt;font-weight:800;margin:1mm 0}
+.inv-meta{font-size:10pt;color:#444;line-height:1.6}
+.inv-row{font-size:11pt;margin:1.5mm 0}
+.inv-row b{display:inline-block;min-width:24mm}
+.inv-table{width:100%;border-collapse:collapse;margin:6mm 0;font-size:11pt}
+.inv-table th{background:#f1f3f6;text-align:right;padding:3mm;border-bottom:1.5px solid #111;font-size:10.5pt}
+.inv-table td{padding:3mm;border-bottom:1px solid #ddd}
+.inv-total{display:flex;justify-content:space-between;font-size:11pt;padding:1.5mm 0}
+.inv-grand{font-size:14pt;font-weight:800;border-top:1.5px solid #111;margin-top:2mm;padding-top:3mm}
+.inv-note{font-size:9.5pt;color:#555;margin-top:8mm;line-height:1.7;border-top:1px dashed #bbb;padding-top:4mm}
+.qr-print{text-align:center;padding:10mm 0}
+.qr-title{font-size:16pt;font-weight:800;margin-bottom:6mm;direction:rtl}
+.qr-foot{margin-top:6mm;font-size:11pt;color:#333;direction:rtl}
