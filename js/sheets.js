@@ -41,7 +41,7 @@ function orderSheet(id){
   if(tax) body += '<div class="kv" style="margin-top:8px"><span class="k">ضريبة '+nfmt(taxRate)+'%</span><span class="v">'+money(tax)+'</span></div>';
   body += '<div class="total-row"><span>الإجمالي</span><span>'+money(o.total + tax)+'</span></div>';
 
-  body += '<div class="kv"><span class="k">العميل</span><span class="v">'+esc(c?c.name:'—')+'</span></div>';
+  body += '<div class="kv"><span class="k">العميل</span><span class="v">'+esc(c?c.name:(j.clientName||'—'))+'</span></div>';
   if(c && c.phone) body += '<div class="kv"><span class="k">التليفون</span><span class="v"><a href="tel:'+esc(c.phone)+'">'+phoneHTML(c.phone)+'</a></span></div>';
   body += '<div class="kv"><span class="k">العنوان</span><span class="v" style="max-width:62%">'+esc(o.address||'—')+'</span></div>';
   if(o.note) body += '<div class="kv"><span class="k">ملاحظات</span><span class="v" style="max-width:62%">'+esc(o.note)+'</span></div>';
@@ -96,7 +96,8 @@ function jobSheet(id){
   if(j.desc) body += '<div class="card flat" style="padding:12px;margin-bottom:10px;font-size:13.5px;line-height:1.6">'+esc(j.desc)+'</div>';
   body += '<div class="kv"><span class="k">الموعد</span><span class="v">'+fmtDateStr(j.date)+' · '+esc(j.slot||'—')+'</span></div>';
   body += '<div class="kv"><span class="k">العميل</span><span class="v">'+esc(c?c.name:'—')+'</span></div>';
-  if(c && c.phone) body += '<div class="kv"><span class="k">التليفون</span><span class="v"><a href="tel:'+esc(c.phone)+'">'+phoneHTML(c.phone)+'</a></span></div>';
+  var jobPhone = (c && c.phone) ? c.phone : (j.clientPhone || '');
+  if(jobPhone) body += '<div class="kv"><span class="k">التليفون</span><span class="v"><a href="tel:'+esc(jobPhone)+'">'+phoneHTML(jobPhone)+'</a></span></div>';
   if(c && c.address) body += '<div class="kv"><span class="k">العنوان</span><span class="v" style="max-width:62%">'+esc(c.address)+'</span></div>';
   body += '<div class="kv"><span class="k">الفني</span><span class="v">'+esc(tech?tech.name:'لم يُعيَّن')+'</span></div>';
   if(j.closedNote) body += '<div class="kv"><span class="k">تقرير الإغلاق</span><span class="v" style="max-width:62%">'+esc(j.closedNote)+'</span></div>';
@@ -204,7 +205,12 @@ function productSheet(id){
 function jobRequestSheet(){
   var types = ['صيانة دورية','تركيب فلتر','تسريب مياه','فحص جودة المياه','تغيير شمعات'];
   var slots = ['10:00 ص','12:00 م','2:00 م','4:00 م','6:00 م','8:00 م'];
+  var meU = me();
+  var preName = (meU && !meU.guest) ? (meU.name || '') : '';
+  var prePhone = (meU && !meU.guest) ? (meU.phone || '') : '';
   var body = '<form data-form="job-request" novalidate>'+
+    '<div class="field"><label for="j-name">اسمك</label><input class="input" id="j-name" name="name" value="'+esc(preName)+'" placeholder="الاسم بالكامل" autocomplete="name"></div>'+
+    '<div class="field"><label for="j-phone">رقم الموبايل</label><input class="input" id="j-phone" name="phone" dir="ltr" inputmode="numeric" value="'+esc(prePhone)+'" placeholder="01xxxxxxxxx" autocomplete="tel"><p class="hint">عشان الفني يقدر يتصل بيك ويأكد الميعاد.</p></div>'+
     '<div class="field"><label for="j-type">نوع الخدمة</label><select class="select" id="j-type" name="type">'+
       types.map(function(t){ return '<option value="'+esc(t)+'">'+esc(t)+'</option>'; }).join('')+'</select></div>'+
     '<div class="field"><label for="j-date">اليوم</label><input class="input" id="j-date" name="date" type="date" value="'+todayISO()+'"></div>'+
