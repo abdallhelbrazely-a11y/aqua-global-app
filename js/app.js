@@ -378,7 +378,7 @@ var forms = {
     var u = me();
     var order = {
       id:uid('o'), code:nextCode('order'), clientId:u.id, items:items,
-      total:netSub + tax, discount:discount, coupon:(cpn?cpn.code:null), status:'new', createdAt:Date.now(),
+      total:netSub + tax, discount:discount, coupon:(cpn?cpn.code:null), status:'new', createdAt:Date.now(), branchId:(state.settings&&state.settings.branch)||'main',
       address:v.address.trim(), techId:null, note:(v.note||'').trim(),
       history:[{status:'new', at:Date.now(), by:u.id}], rating:null
     };
@@ -464,7 +464,7 @@ var forms = {
     var u = me();
     var job = {id:uid('j'), code:nextCode('job'), clientId:u.id, techId:null, type:v.type, desc:(v.desc||'').trim(),
       clientName:(v.name||'').trim(), clientPhone:(v.phone||'').replace(/[\s-]/g,''),
-      date:v.date, slot:v.slot, status:'new', createdAt:Date.now(), closedNote:'', rating:null};
+      date:v.date, slot:v.slot, status:'new', createdAt:Date.now(), branchId:(state.settings&&state.settings.branch)||'main', closedNote:'', rating:null};
     state.jobs.unshift(job);
     persistOrWarn();
     admins().forEach(function(a){
