@@ -11,6 +11,8 @@
   function dstr(ts) { try { return new Date(ts).toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (x) { return ''; } }
   function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function ymd(ts) { var d = new Date(ts); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function money(n) { return (typeof fmtMoney === 'function') ? fmtMoney(n) : (Math.round(n || 0) + ' ج.م'); }
+  function osLabel(s) { try { if (typeof ORDER_STATUS !== 'undefined' && ORDER_STATUS[s] && ORDER_STATUS[s].label) return ORDER_STATUS[s].label; } catch (x) {} var m = { new: 'جديد', confirmed: 'مؤكد', ready: 'جاهز', delivered: 'تم التسليم', cancelled: 'ملغي' }; return m[s] || s || ''; }
   function maint() { state.settings = state.settings || {}; if (!state.settings.maint) state.settings.maint = { intervalDays: 180, emergencyNote: 'الطلب الطارئ بيوصل للمسؤول فورًا وبيتسجل بأولوية عالية.' }; return state.settings.maint; }
   function myJobs() { var id = meU().id; return (state.jobs || []).filter(function (j) { return j && (j.clientId === id || j.techId === id || j.assignedTo === id); }); }
   function lastService() {
@@ -62,8 +64,17 @@
       + '<div style="margin-top:10px"><button class="b2" data-act="aq-care-ask">اطلب صيانة</button>'
       + '<button class="b2 rd" data-act="aq-care-urgent">صيانة طارئة</button></div>'
       + '<div class="hint" style="margin-top:6px">' + e(maint().emergencyNote) + '</div></div>';
+    var myOrders = (state.orders || []).filter(function (o) { return o && o.clientId === u.id; }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    h += '<div class="c2"><h3>طلبات الشراء</h3>';
+    if (!myOrders.length) h += '<div class="hint">مفيش طلبات شراء لسه.</div>';
+    else {
+      h += '<div class="scroll"><table><tr><th>رقم</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th></tr>';
+      myOrders.slice(0, 10).forEach(function (o) { h += '<tr><td>' + e(o.code) + '</td><td>' + dstr(o.createdAt) + '</td><td>' + money(o.total) + '</td><td>' + e(osLabel(o.status)) + '</td></tr>'; });
+      h += '</table></div>';
+    }
+    h += '</div>';
     var mine = myJobs().slice(0, 8);
-    h += '<div class="c2"><h3>طلباتي</h3>';
+    h += '<div class="c2"><h3>طلبات الصيانة</h3>';
     if (!mine.length) h += '<div class="hint">مفيش طلبات لسه.</div>';
     else {
       h += '<div class="scroll"><table><tr><th>رقم</th><th>النوع</th><th>التاريخ</th><th>الحالة</th></tr>';
