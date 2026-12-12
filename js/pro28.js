@@ -134,7 +134,7 @@
     var scr = allowedRows().filter(function (s) {
       if (!q) return true;
       return (s.n + ' ' + s.d + ' ' + s.t).toLowerCase().indexOf(q) > -1;
-    }).slice(0, 14);
+    }).slice(0, q ? 14 : 40);
     h += '<div class="c2"><h3>شاشات (' + scr.length + ')</h3>';
     if (!scr.length) h += '<div class="hint">مفيش شاشة بالاسم ده.</div>';
     scr.forEach(function (s) { h += rowHTML('aq28-go', { tab: s.t }, s.i, s.n, s.d); });
