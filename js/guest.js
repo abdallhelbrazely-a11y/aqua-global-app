@@ -114,7 +114,7 @@
     var user = {
       id: (typeof uid === 'function' ? uid('u') : 'u_' + Date.now()),
       name: name, phone: phone, pass: pass, role: 'client', active: true,
-      address: '', joinedAt: Date.now(), source: 'signup'
+      address: '', joinedAt: Date.now(), createdAt: Date.now(), source: 'signup'
     };
     state.users.push(user);
     if (typeof persistOrWarn === 'function') persistOrWarn();
