@@ -83,7 +83,6 @@
     var h = '<div style="text-align:center;padding:8px 4px 4px">';
     h += '<div style="width:64px;height:64px;border-radius:50%;background:#e6f4ef;color:#0f4c46;display:flex;align-items:center;justify-content:center;margin:6px auto 12px;font-size:30px">✓</div>';
     h += '<div style="font-weight:800;font-size:17px;color:#0f4c46">تم استلام الطلب وجاري التجهيز</div>';
-    h += '<button class="btn" data-act="aq40-close" style="margin-top:16px;width:100%">تمام</button>';
     h += '</div>';
     return h;
   }
