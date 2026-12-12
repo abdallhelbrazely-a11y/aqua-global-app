@@ -927,7 +927,7 @@
       try { if (ui.tab === 'prodtools') return screen(); } catch (x) {}
       var h = prev.apply(this, arguments);
       try {
-        if (u && u.role !== 'client' && ui.tab === 'more') {
+        if (u && u.role !== 'client' && ui.tab === 'more' && h.indexOf('aq50-open') < 0) {
           h = h + '<button class="row" style="width:100%" data-act="aq50-open"><div class="thumb">' + (typeof icon === 'function' ? icon('box', 18) : '') + '</div>'
             + '<div class="row-main"><div class="row-title">أدوات المنتجات</div><div class="row-sub">بحث بالكود، نواقص البيانات، تصدير CSV</div></div><span class="chev">›</span></button>';
         }
