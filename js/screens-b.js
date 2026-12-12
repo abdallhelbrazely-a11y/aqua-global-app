@@ -169,7 +169,7 @@ function messagesScreen(u){
     '<div class="page-sub">محادثاتك مع '+(u.role==='client'?'المتجر':'العملاء والفريق')+'</div></div></div>';
   if(!list.length) return h + emptyBox('chat','مفيش محادثات','أول ما تبدأ محادثة هتظهر هنا.');
   h += '<div class="list">'+list.map(function(t){
-    var o = otherOf(t), last = t.messages[t.messages.length-1], un = unreadThread(t);
+    var o = otherOf(t) || { id:'guest', name:'زائر' }, msgs = (t.messages||[]), last = msgs[msgs.length-1], un = unreadThread(t);
     return '<button class="row" data-act="open-thread" data-id="'+t.id+'">'+
       '<div class="avatar '+avatarTone(o.id)+'">'+esc(initials(o.name))+'</div>'+
       '<div class="row-main"><div class="row-title">'+esc(o.name)+'</div>'+
