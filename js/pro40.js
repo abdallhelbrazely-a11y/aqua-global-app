@@ -768,3 +768,48 @@
 
   window.aquaPro47 = { paint: paint };
 })();
+
+/* js/pro48.js - keep order history staff-only (containment for the new screen) */
+(function () {
+  'use strict';
+
+  function staffOnly() {
+    var u = null;
+    try { u = me() || {}; } catch (x) { u = {}; }
+    return !!u && u.role && u.role !== 'client';
+  }
+
+  function blocked() {
+    return '<div class="card" style="text-align:center;padding:26px 14px">'
+      + '<div style="font-weight:800;margin-bottom:6px">الصفحة دي للموظفين بس</div>'
+      + '<div style="font-size:12px;color:#7d918d">سجل الأوردر بيعرض بيانات كل العملاء، فمش متاح من حساب العميل.</div>'
+      + '</div>';
+  }
+
+  function hook() {
+    if (typeof window.screen !== 'function' || window.screen.__pro48) return;
+    var prev = window.screen;
+    var s = function (u) {
+      try { if (ui.tab === 'ordhist' && !staffOnly()) return blocked(); } catch (x) {}
+      return prev.apply(this, arguments);
+    };
+    s.__pro48 = true;
+    window.screen = s;
+  }
+
+  hook();
+  setTimeout(hook, 1200);
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-act');
+    if (act !== 'aq45-pick' && act !== 'aq45-copy') return;
+    if (staffOnly()) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    try { ui.tab = 'home'; render(); } catch (x) {}
+  }, true);
+
+  window.aquaPro48 = { staffOnly: staffOnly, blocked: blocked };
+})();
