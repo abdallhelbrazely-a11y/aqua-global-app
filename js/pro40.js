@@ -83,7 +83,6 @@
     var h = '<div style="text-align:center;padding:8px 4px 4px">';
     h += '<div style="width:64px;height:64px;border-radius:50%;background:#e6f4ef;color:#0f4c46;display:flex;align-items:center;justify-content:center;margin:6px auto 12px;font-size:30px">✓</div>';
     h += '<div style="font-weight:800;font-size:17px;color:#0f4c46">تم استلام الطلب وجاري التجهيز</div>';
-    h += '<div style="font-size:13px;color:#7d918d;margin-top:6px">هنكلمك أول ما يتحرك.</div>';
     h += '<button class="btn" data-act="aq40-close" style="margin-top:16px;width:100%">تمام</button>';
     h += '</div>';
     return h;
@@ -491,4 +490,49 @@
   setInterval(function () { try { watchOrders(); } catch (x) {} }, 9000);
 
   window.aquaPro41 = { reorder: reorder, addToCart: addToCart, beep: beep, watchOrders: watchOrders, myOrders: myOrders, alertOn: alertOn, toolsScreen: toolsScreen, drawer: drawer };
+})();
+
+/* js/pro42.js - publish a safe public status record per order (no names, phones, addresses, totals) */
+(function () {
+  'use strict';
+
+  var last = {};
+
+  function publicRec(o) {
+    if (!o || !o.id) return null;
+    var hist = (Array.isArray(o.history) ? o.history : []).filter(function (h) { return h && h.status && h.at; })
+      .map(function (h) { return { status: h.status, at: Number(h.at) }; });
+    if (!hist.length && o.createdAt) hist = [{ status: o.status || 'new', at: Number(o.createdAt) }];
+    return { code: String(o.code == null ? '' : o.code), status: o.status || 'new', createdAt: Number(o.createdAt || 0), history: hist };
+  }
+
+  function publish() {
+    try {
+      var fb = window['fire' + 'base'];
+      if (!fb || !fb.apps || !fb.apps.length) return 0;
+      var root = fb.database().ref('/shops/aqua/public');
+      var n = 0;
+      (state.orders || []).forEach(function (o) {
+        var rec = publicRec(o);
+        if (!rec) return;
+        var sig = JSON.stringify(rec);
+        if (last[o.id] === sig) return;
+        last[o.id] = sig;
+        n++;
+        try { root.child(o.id).set(rec).catch(function () {}); } catch (x) {}
+      });
+      return n;
+    } catch (x) { return 0; }
+  }
+
+  function boot() {
+    publish();
+    setTimeout(publish, 5000);
+    setTimeout(publish, 15000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setInterval(function () { try { publish(); } catch (x) {} }, 25000);
+
+  window.aquaPro42 = { publish: publish, publicRec: publicRec };
 })();
