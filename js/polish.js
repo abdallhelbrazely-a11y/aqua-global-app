@@ -219,6 +219,12 @@
     try { injectUserActive(); } catch (e) {}
     try { injectTemplates(); } catch (e) {}
   }
+  var mt = 0;
+  function scheduleMount() { try { clearTimeout(mt); mt = setTimeout(mount, 60); } catch (e) {} }
+  if (window.MutationObserver) {
+    try { new MutationObserver(scheduleMount).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  }
+
   function hook() {
     if (typeof window.render !== 'function' || window.render.__polish) return;
     var prev = window.render;
