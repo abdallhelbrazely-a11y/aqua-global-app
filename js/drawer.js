@@ -84,15 +84,29 @@
     }).join('') + '</div>';
   }
 
+  function heroCfg() {
+    var h = (state && state.settings && state.settings.hero) || {};
+    return {
+      headline: h.headline || 'فلترة المياه، من التركيب للصيانة.',
+      sub: h.sub || 'اختار الفلتر المناسب لبيتك، واحجز التركيب وتابع مواعيد تغيير الشمعات من مكان واحد.',
+      b1: h.b1 || 'تصفح المنتجات',
+      b2: h.b2 || 'باقات الصيانة',
+      image: h.image || ''
+    };
+  }
+
   function heroHTML() {
+    var c = heroCfg();
     return '<div class="aq-hero">' +
-      '<h1>فلترة المياه، من التركيب للصيانة.</h1>' +
-      '<p>اختار الفلتر المناسب لبيتك، واحجز التركيب وتابع مواعيد تغيير الشمعات من مكان واحد.</p>' +
+      '<h1>' + esc(c.headline) + '</h1>' +
+      '<p>' + esc(c.sub) + '</p>' +
       '<div class="aq-hero-btns">' +
-        '<button class="aq-hero-main" data-act="drawer-go" data-tab="store">' + icon('cart', 16) + ' تصفح المنتجات</button>' +
-        '<button class="aq-hero-link" data-act="drawer-go" data-tab="faults">باقات الصيانة</button>' +
+        '<button class="aq-hero-main" data-act="drawer-go" data-tab="store">' + icon('cart', 16) + ' ' + esc(c.b1) + '</button>' +
+        '<button class="aq-hero-link" data-act="drawer-go" data-tab="faults">' + esc(c.b2) + '</button>' +
       '</div>' +
-      '<div class="aq-hero-art">' + icon('drop', 74) + '</div>' +
+      (c.image
+        ? '<div class="aq-hero-art" style="padding:0;overflow:hidden"><img src="' + c.image + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
+        : '<div class="aq-hero-art">' + icon('drop', 74) + '</div>') +
     '</div>';
   }
 
