@@ -372,14 +372,14 @@ var forms = {
     if(!items.length){ toast('مفيش أصناف صالحة في السلة','err'); return; }
     var subtotal = items.reduce(function(s,it){ return s+it.price*it.qty; },0);
     var cpn = (window.__aquaCoupon && window.__aquaCoupon.forOrder) ? window.__aquaCoupon.forOrder(me().id, subtotal) : null;
-    var discount = cpn ? cpn.amount : 0;
+    var discount = cpn ? cpn.amount : 0; var __ship = (window.__aqShip && window.__aqShip.calc) ? window.__aqShip.calc(subtotal) : { amount: 0, free: false };
     var netSub = Math.max(0, subtotal - discount);
     var tax = Math.round(netSub*Number(state.settings.taxRate||0))/100;
     var u = me();
     try { var __cr = (window.aqCreditCheck ? window.aqCreditCheck(u.id, netSub + tax) : null); if (__cr && !__cr.ok) { toast('العميل وصل لحد الائتمان (' + Math.round(__cr.c.used) + ' من ' + Math.round(__cr.c.limit) + ')، لازم تحصيل قبل أوردر جديد', 'err'); return; } } catch (e) {}
     var order = {
       id:uid('o'), code:nextCode('order'), clientId:u.id, items:items,
-      total:netSub + tax, discount:discount, coupon:(cpn?cpn.code:null), status:'new', createdAt:Date.now(), branchId:(state.settings&&state.settings.branch)||'main',
+      total:netSub + tax + (__ship ? __ship.amount : 0), shipping:(__ship ? __ship.amount : 0), discount:discount, coupon:(cpn?cpn.code:null), status:'new', createdAt:Date.now(), branchId:(state.settings&&state.settings.branch)||'main',
       address:v.address.trim(), techId:null, note:(v.note||'').trim(),
       history:[{status:'new', at:Date.now(), by:u.id}], rating:null
     };
