@@ -728,3 +728,43 @@
 
   window.aquaPro46 = { paintBurger: paintBurger, quiet: quiet };
 })();
+
+
+/* js/pro47.js - keep the header menu icon as three lines after every re-render */
+(function () {
+  'use strict';
+
+  var SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
+    + '<line x1="4" y1="7" x2="20" y2="7"></line>'
+    + '<line x1="4" y1="12" x2="20" y2="12"></line>'
+    + '<line x1="4" y1="17" x2="20" y2="17"></line></svg>';
+
+  function paint() {
+    var btns = document.querySelectorAll('[data-act="drawer-open"]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b) continue;
+      if (b.querySelector('line') && !b.querySelector('rect')) continue;
+      b.innerHTML = SVG;
+      b.dataset.aq46 = '1';
+      b.setAttribute('aria-label', 'القائمة');
+    }
+  }
+
+  function start() {
+    paint();
+    try {
+      var mo = new MutationObserver(function () {
+        clearTimeout(window.__aq47t);
+        window.__aq47t = setTimeout(paint, 40);
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (x) {}
+    setInterval(paint, 400);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  window.aquaPro47 = { paint: paint };
+})();
