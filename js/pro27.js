@@ -5,7 +5,7 @@
   var el = null, css = false;
 
   function num() {
-    var p = String(((state || {}).settings || {}).phone || '').replace(/[^\d]/g, '');
+    var p = String(((state || {}).settings || {}).waPhone || '').replace(/[^\d]/g, '');
     if (!p) p = FALLBACK;
     if (p.indexOf('00') === 0) p = p.slice(2);
     if (p.indexOf('0') === 0) p = '2' + p;
@@ -64,6 +64,7 @@
       el.style.bottom = (18 + (ch > 4 ? ch : 0)) + 'px';
       el.href = link();
       guardLowStock();
+      waEditor();
     } catch (x) {}
   }
 
@@ -99,6 +100,36 @@
       try { toast("حط رقم المورد الأول من فوق", "err"); } catch (x) {}
     }
   }, true);
+
+  function waEditor() {
+    try {
+      if (!window.ui || ui.tab !== 'sharepage') return;
+      if (document.getElementById('aq27-wanum')) return;
+      var main = document.getElementById('main');
+      if (!main) return;
+      var cur = String(((state || {}).settings || {}).waPhone || FALLBACK);
+      var box = document.createElement('div');
+      box.className = 'c2';
+      box.innerHTML = '<h3>رقم واتساب الزرار العائم</h3>'
+        + '<div class="hint">الزرار الأخضر اللي تحت بيفتح واتساب على الرقم ده برسالة جاهزة، في كل شاشات التطبيق.</div>'
+        + '<input id="aq27-wanum" value="' + cur + '" inputmode="tel" style="margin-top:8px;width:100%;padding:9px;border-radius:10px;border:1px solid rgba(0,0,0,.15);direction:ltr;text-align:left">'
+        + '<div style="margin-top:10px"><button class="b2" data-act="aq27-save-wa">حفظ الرقم</button></div>';
+      main.appendChild(box);
+    } catch (x) {}
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-act=aq27-save-wa]') : null;
+    if (!t) return;
+    ev.preventDefault();
+    var inp = document.getElementById('aq27-wanum');
+    var v = String((inp && inp.value) || '').replace(/[^\d]/g, '');
+    if (v.length < 8) { try { toast('اكتب رقم صحيح', 'err'); } catch (x) {} return; }
+    state.settings = state.settings || {};
+    state.settings.waPhone = v;
+    try { persistOrWarn(); } catch (x) {}
+    try { toast('اتحفظ رقم واتساب', 'ok'); } catch (x) {}
+    place();
+  }, false);
 
   window.aquaPro27 = { link: link, num: num, place: place, guardLowStock: guardLowStock };
 })();
