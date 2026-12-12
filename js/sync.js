@@ -137,6 +137,9 @@
         chain = chain.then(function () { return setPath(path, payload, json); });
       }
     });
+    /* offline patch: an order is never deleted because it is missing locally.
+       Every other collection keeps the existing behaviour. */
+    if (node === 'orders') return chain;
     Object.keys(snap).forEach(function (path) {
       if (path.indexOf(prefix) !== 0) return;
       var id = path.slice(prefix.length);

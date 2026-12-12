@@ -1,5 +1,5 @@
 /* Aqua Global — service worker (offline-first, no external requests) */
-const CACHE = 'aqua-global-v3-8';
+const CACHE = 'aqua-global-v3-9';
 const ASSETS = [
   './',
   './index.html',
