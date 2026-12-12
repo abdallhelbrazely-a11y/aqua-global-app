@@ -211,7 +211,7 @@
       var base = '';
       try { base = prev.apply(this, arguments); } catch (x) { base = ''; }
       try {
-        if (ui.tab === 'backups') { if (ui.c22cloud === undefined) refreshCloud(); return base + cloudCard(); }
+        if (ui.tab === 'backups') { if (!ui.c22cloud || ui.c22cloud === null) refreshCloud(); return base + cloudCard(); }
         if (ui.tab === 'import') return base + xlsxCard();
       } catch (x) {}
       return base;
