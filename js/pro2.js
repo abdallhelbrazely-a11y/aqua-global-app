@@ -152,6 +152,8 @@
   function injectWaOrder() {
     var sh = $('.sheet');
     if (!sh || sh.querySelector('.aq-wa-order')) return;
+    var u0 = me();
+    if (!u0 || u0.role === 'client') return; /* staff only */
     var ttl = $('#sheet-title');
     if (!ttl || ttl.textContent.indexOf('تفاصيل الطلب') < 0) return;
     var id = sheetOrderId();
