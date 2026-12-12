@@ -8,6 +8,60 @@
     if (!Array.isArray(state.compares)) state.compares = [];
   }
   function strip(s) { return String(s == null ? '' : s).replace(/<[^>]*>/g, ''); }
+  /* ---------- seeded artwork (own storage: inline SVG data URIs) ---------- */
+  function svgArt(kind) {
+    var bg = '#eef3ee', ink = '#143f38', mid = '#287362';
+    var body = '';
+    if (kind === 'drop') {
+      body = '<path d="M100 30c18 24 32 40 32 56a32 32 0 1 1-64 0c0-16 14-32 32-56z" fill="' + mid + '"/><circle cx="88" cy="92" r="7" fill="#ffffff" opacity=".7"/>';
+    } else if (kind === 'wrench') {
+      body = '<rect x="46" y="44" width="108" height="72" rx="14" fill="#ffffff" stroke="' + ink + '" stroke-width="4"/><rect x="60" y="58" width="80" height="10" rx="5" fill="' + mid + '"/><rect x="60" y="76" width="56" height="10" rx="5" fill="' + mid + '" opacity=".6"/><circle cx="150" cy="112" r="16" fill="' + mid + '"/>';
+    } else if (kind === 'box') {
+      body = '<rect x="52" y="52" width="96" height="64" rx="10" fill="#ffffff" stroke="' + ink + '" stroke-width="4"/><path d="M52 74h96" stroke="' + mid + '" stroke-width="4"/><rect x="86" y="66" width="28" height="16" rx="4" fill="' + mid + '"/>';
+    } else {
+      body = '<rect x="72" y="30" width="56" height="112" rx="16" fill="#ffffff" stroke="' + ink + '" stroke-width="4"/><rect x="86" y="52" width="28" height="10" rx="5" fill="' + mid + '"/><rect x="86" y="72" width="28" height="10" rx="5" fill="' + mid + '" opacity=".7"/><rect x="86" y="92" width="28" height="10" rx="5" fill="' + mid + '" opacity=".5"/><path d="M100 126v10" stroke="' + mid + '" stroke-width="6" stroke-linecap="round"/>';
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160"><rect width="200" height="160" fill="' + bg + '"/>' + body + '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function heroArt() {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3ee"/><stop offset="1" stop-color="#d8e6dd"/></linearGradient></defs>' +
+      '<rect width="900" height="420" fill="url(#g)"/>' +
+      '<rect x="330" y="120" width="240" height="230" rx="34" fill="#ffffff" stroke="#143f38" stroke-width="6"/>' +
+      '<rect x="370" y="170" width="160" height="16" rx="8" fill="#287362"/>' +
+      '<rect x="370" y="204" width="120" height="16" rx="8" fill="#287362" opacity=".65"/>' +
+      '<path d="M450 92c22 30 40 50 40 70a40 40 0 1 1-80 0c0-20 18-40 40-70z" fill="#287362"/>' +
+      '<circle cx="560" cy="300" r="18" fill="#287362" opacity=".35"/>' +
+      '<circle cx="596" cy="330" r="10" fill="#287362" opacity=".25"/>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function seedImages() {
+    var changed = false;
+    (state.products || []).forEach(function (p) {
+      if (!p.image) { p.image = svgArt(p.icon || 'filter'); changed = true; }
+    });
+    if (state.settings && state.settings.hero && !state.settings.hero.image) {
+      state.settings.hero.image = heroArt(); changed = true;
+    }
+    if (changed) { try { persistOrWarn(); } catch (e) {} }
+  }
+
+  function paintProductImages() {
+    var tiles = document.querySelectorAll('.prod-tile');
+    Array.prototype.forEach.call(tiles, function (tile) {
+      if (tile.querySelector('img.aq-pimg')) return;
+      var id = tile.getAttribute('data-id');
+      var p = id ? prodById(id) : null;
+      if (!p || !p.image) return;
+      tile.innerHTML = '<img class="aq-pimg" src="' + p.image + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;display:block">';
+    });
+  }
+
+
 
   /* ---------- compare ---------- */
   function compareIds() {
@@ -208,7 +262,7 @@
     ensure();
 
     var prevRender = window.render;
-    window.render = function () { try { ensure(); } catch (e) {} return prevRender.apply(this, arguments); };
+    window.render = function () { var r = prevRender.apply(this, arguments); try { ensure(); seedImages(); paintProductImages(); } catch (e) {} return r; };
 
     var prevScreen = window.screen;
     window.screen = function (u) {
