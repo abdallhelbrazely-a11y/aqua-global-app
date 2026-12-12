@@ -214,9 +214,20 @@
     if (act === 'aq-stock-do') { e.preventDefault(); e.stopPropagation(); doStockAdd(t); return; }
   }, true);
 
+  function markInactive() {
+    $('#main [data-act="open-user"]').forEach(function (row) {
+      var id = row.getAttribute('data-id');
+      var u = null;
+      try { u = (state.users || []).filter(function (x) { return x.id === id; })[0]; } catch (e) { u = null; }
+      if (!u || u.active !== false) return;
+      var end = row.querySelector('.row-end');
+      if (end && !end.querySelector('.aq-off')) end.insertAdjacentHTML('afterbegin', '<span class="pill bad aq-off">موقوف</span>');
+    });
+  }
+
   function mount() {
     try { injectProductImage(); } catch (e) {}
-    try { injectUserActive(); } catch (e) {}
+    try { markInactive(); } catch (e) {}
     try { injectTemplates(); } catch (e) {}
   }
   var mt = 0;
