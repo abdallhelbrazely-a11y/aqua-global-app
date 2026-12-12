@@ -103,7 +103,7 @@
     var id = (location.search.match(/[?&]o=([^&]+)/) || [])[1];
     if (!id) { fail('مفيش طلب في اللينك'); return; }
     signIn().then(function (t) {
-      return fetch(CFG.databaseURL + '/shops/aqua/orders/' + encodeURIComponent(id) + '.json?auth=' + encodeURIComponent(t));
+      return fetch(CFG.databaseURL + '/shops/aqua/public/' + encodeURIComponent(id) + '.json?auth=' + encodeURIComponent(t));
     }).then(function (r) {
       if (!r.ok) throw new Error('read');
       return r.json();
