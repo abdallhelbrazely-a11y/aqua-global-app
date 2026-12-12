@@ -20,7 +20,7 @@
   function nextService() {
     var m = maint();
     var last = lastService();
-    var base = last ? (last.doneAt || last.createdAt || Date.now()) : Date.now();
+    var base = last ? (last.doneAt || last.createdAt || Date.now()) : today0();
     return { last: last, at: base + (Number(m.intervalDays) || 180) * 86400000, interval: Number(m.intervalDays) || 180 };
   }
   function newJob(urgent) {
@@ -90,7 +90,7 @@
       + '<div style="margin:8px 0">' + brs.map(function (b) { return '<button class="b2 sm ' + (b.id === pick ? 'on' : 'gh') + '" data-act="aq-map-pick" data-id="' + e(b.id) + '">' + e(b.name) + '</button>'; }).join('') + '</div>'
       + '<div class="hint">' + e(q || 'مفيش عنوان محفوظ للفرع — ضيفه من الإعدادات') + '</div>'
       + '<div style="margin-top:8px"><a class="b2" style="display:inline-block;text-decoration:none" href="' + e(mapUrl(q)) + '" target="_blank" rel="noopener">افتح في جوجل مابس</a></div>'
-      + (q ? '<div style="margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,.1)"><iframe src="' + e(embedUrl(q)) + '" width="100%" height="220" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>' : '')
+      + '<div class="hint" style="margin-top:6px">لو الزرار مش فاتح على طول، اضغط مطول على اللينك واختار "فتح في المتصفح".</div>'
       + '</div>';
     var clients = (state.users || []).filter(function (u) { return u.role === 'client' && (u.address || u.addr); });
     h += '<div class="c2"><h3>عناوين العملاء</h3>';
