@@ -12,19 +12,18 @@
     }
   } catch (x) {}
 
-  var ALL = ['home', 'orders', 'jobs', 'people', 'messages', 'more', 'notifs', 'settings', 'report', 'stock', 'billing', 'customers', 'ops', 'pricing', 'extras', 'smart', 'weekly', 'clients', 'customer', 'money', 'store', 'savings', 'faults', 'device', 'about', 'contact', 'qrscan', 'track'];
-  var ALLOW = {
-    admin: ALL,
-    manager: ALL.filter(function (t) { return t !== 'billing'; }),
-    accountant: ['home', 'orders', 'customers', 'clients', 'customer', 'money', 'report', 'weekly', 'messages', 'notifs', 'more', 'settings', 'smart'],
-    technician: ['home', 'jobs', 'messages', 'notifs', 'stock', 'more', 'settings', 'track'],
-    client: ['store', 'savings', 'faults', 'device', 'about', 'contact', 'qrscan', 'track', 'settings', 'notifs', 'messages']
+  var DENY = {
+    admin: [],
+    manager: ['billing'],
+    accountant: ['jobs', 'team', 'shift', 'leaves', 'store', 'savings', 'faults', 'device', 'qrscan', 'contact', 'packages', 'loyalty', 'subs', 'waitlist', 'track'],
+    technician: ['orders', 'customers', 'clients', 'customer', 'money', 'accountant', 'cash', 'debts', 'export', 'activity', 'billing', 'people', 'suppliers', 'purchases', 'branches', 'discounts', 'packages', 'loyalty', 'subs', 'waitlist', 'settings', 'stock'],
+    client: ['orders', 'jobs', 'team', 'shift', 'leaves', 'people', 'customers', 'clients', 'customer', 'money', 'accountant', 'cash', 'debts', 'export', 'activity', 'billing', 'suppliers', 'purchases', 'branches', 'discounts', 'packages', 'loyalty', 'subs', 'waitlist', 'stock', 'report', 'smart', 'weekly', 'settings', 'notices']
   };
   function allowed(tab, role) {
-    var list = ALLOW[role] || ALLOW.client;
     if (!tab) return true;
-    if (list === ALL) return true;
-    return list.indexOf(tab) > -1;
+    var deny = DENY[role];
+    if (!deny) deny = DENY.client;
+    return deny.indexOf(tab) < 0;
   }
   function deniedScreen(tab) {
     return '<div class="page-head"><div><h1 class="page-title">الشاشة دي مش متاحة لحسابك</h1><div class="page-sub">صلاحيتك ما بتسمحش تفتحها</div></div></div>' +
