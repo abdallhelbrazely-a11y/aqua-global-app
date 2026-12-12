@@ -101,9 +101,11 @@
   db.ref('/shops/aqua/orders').once('value').then(function (snap) {
     var all = snap.val() || {};
     var wanted = String(code).replace(/\D/g, '');
+    var raw = String(code).trim().toUpperCase();
     Object.keys(all).forEach(function (k) {
       var o = all[k] || {};
-      if (String(o.code || '') === wanted) {
+      var oc = String(o.code || '');
+      if (oc === wanted || oc.toUpperCase() === raw) {
         found = { id: k, code: o.code, name: '', rating: Number(o.rating || 0), clientId: o.clientId };
       }
     });
