@@ -165,3 +165,11 @@ body{font-size:13px}
 .aq-top{position:static;box-shadow:none;padding:8px 12px}
 .aq-sub{position:static;background:#fff;border-bottom:1px solid rgba(20,63,56,.08);padding:6px 10px}
 #main{padding-bottom:16px}
+
+/* compare bar + table */
+.aq-compare{display:flex;align-items:center;gap:8px;margin:10px 12px;padding:10px 12px;background:#e7f0ea;border-radius:12px;color:#143f38;font-weight:800;font-size:12.5px}
+.aq-compare span{flex:1}
+.aq-cmp{width:100%;border-collapse:collapse;font-size:12.5px}
+.aq-cmp th,.aq-cmp td{border-bottom:1px solid rgba(20,63,56,.1);padding:9px 6px;text-align:right;vertical-align:top}
+.aq-cmp th{color:#143f38;font-weight:900}
+.aq-cmp td:first-child{color:#53665e;font-weight:700;white-space:nowrap}
