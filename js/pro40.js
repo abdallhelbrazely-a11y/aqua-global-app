@@ -769,47 +769,62 @@
   window.aquaPro47 = { paint: paint };
 })();
 
-/* js/pro48.js - keep order history staff-only (containment for the new screen) */
+/* js/pro49.js - client sessions cannot open staff-only screens (registry 'r' flag was not enforced) */
 (function () {
   'use strict';
 
-  function staffOnly() {
-    var u = null;
-    try { u = me() || {}; } catch (x) { u = {}; }
-    return !!u && u.role && u.role !== 'client';
+  var ID = 'aq49-block';
+
+  function role() { try { return (me() || {}).role || ''; } catch (x) { return ''; } }
+  function adminScreens() {
+    var list = (window.aquaPro28 && window.aquaPro28.screens) || [];
+    var out = {};
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (s && s.t && s.r === 'admin') out[s.t] = true;
+    }
+    return out;
   }
 
-  function blocked() {
-    return '<div class="card" style="text-align:center;padding:26px 14px">'
-      + '<div style="font-weight:800;margin-bottom:6px">الصفحة دي للموظفين بس</div>'
-      + '<div style="font-size:12px;color:#7d918d">سجل الأوردر بيعرض بيانات كل العملاء، فمش متاح من حساب العميل.</div>'
+  function blockedTab() {
+    if (role() !== 'client') return null;
+    var t = ui && ui.tab;
+    if (!t) return null;
+    if (t === 'ordhist') return t;
+    return adminScreens()[t] ? t : null;
+  }
+
+  function show() {
+    var old = document.getElementById(ID);
+    if (old) return;
+    var d = document.createElement('div');
+    d.id = ID;
+    d.style.cssText = 'position:fixed;inset:0;background:#f5f8f7;z-index:9500;display:flex;align-items:center;justify-content:center;padding:24px';
+    d.innerHTML = '<div style="background:#fff;border:1px solid #dbe7e4;border-radius:18px;padding:22px;max-width:340px;text-align:center;font-family:inherit">'
+      + '<div style="font-weight:800;margin-bottom:8px">الصفحة دي للموظفين بس</div>'
+      + '<div style="font-size:12.5px;color:#7d918d;line-height:1.8">الشاشة دي بتعرض بيانات كل العملاء، فمش متاحة من حساب العميل.</div>'
+      + '<button id="aq49-back" style="margin-top:14px;width:100%;padding:11px;border:0;border-radius:12px;background:#0f4c46;color:#fff;font-family:inherit;font-weight:800;cursor:pointer">رجوع للرئيسية</button>'
       + '</div>';
+    document.body.appendChild(d);
+    var b = document.getElementById('aq49-back');
+    if (b) b.addEventListener('click', function () { try { ui.tab = 'home'; render(); } catch (x) {} });
   }
 
-  function hook() {
-    if (typeof window.screen !== 'function' || window.screen.__pro48) return;
-    var prev = window.screen;
-    var s = function (u) {
-      try { if (ui.tab === 'ordhist' && !staffOnly()) return blocked(); } catch (x) {}
-      return prev.apply(this, arguments);
-    };
-    s.__pro48 = true;
-    window.screen = s;
+  function hide() {
+    var old = document.getElementById(ID);
+    if (old) old.remove();
   }
 
-  hook();
-  setTimeout(hook, 1200);
+  function tick() {
+    try { if (blockedTab()) show(); else hide(); } catch (x) {}
+  }
 
-  document.addEventListener('click', function (ev) {
-    var t = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
-    if (!t) return;
-    var act = t.getAttribute('data-act');
-    if (act !== 'aq45-pick' && act !== 'aq45-copy') return;
-    if (staffOnly()) return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
-    try { ui.tab = 'home'; render(); } catch (x) {}
-  }, true);
+  tick();
+  setInterval(tick, 400);
+  try {
+    var mo = new MutationObserver(function () { clearTimeout(window.__aq49t); window.__aq49t = setTimeout(tick, 60); });
+    mo.observe(document.body, { childList: true, subtree: true });
+  } catch (x) {}
 
-  window.aquaPro48 = { staffOnly: staffOnly, blocked: blocked };
+  window.aquaPro49 = { blockedTab: blockedTab, tick: tick, adminScreens: adminScreens };
 })();
