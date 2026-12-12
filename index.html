@@ -26,6 +26,36 @@
 body:has(#hdr .aq-brand) #aq-enter{display:none!important}
 #aq-enter{top:auto!important}
 </style>
+<style id="aq-fix">
+/* ---- phone-width layout fixes ---- */
+.prod-tile{position:relative;overflow:hidden}
+.prod-tile img.aq-pimg{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;border-radius:12px;display:block}
+#hdr{display:block}
+#hdr .aq-strip{width:100%;box-sizing:border-box}
+#hdr .aq-top{width:100%;box-sizing:border-box}
+body:has(#hdr .aq-brand) #aq-enter{display:none!important}
+@media (max-width:430px){
+  #hdr .aq-strip{display:flex;flex-wrap:nowrap;gap:6px;padding:5px 8px;font-size:10px;line-height:1.4;justify-content:space-between;align-items:center}
+  #hdr .aq-strip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #hdr .aq-strip span:first-child{flex:0 0 auto}
+  #hdr .aq-strip span:last-child{flex:1 1 auto;justify-content:flex-end}
+  #hdr .aq-top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:8px}
+  #hdr .aq-brand{gap:6px;min-width:0;flex:1 1 auto;overflow:hidden}
+  #hdr .aq-logo{width:30px;height:30px;flex:0 0 auto}
+  #hdr .aq-brand-txt{min-width:0;flex:1 1 auto}
+  #hdr .aq-brand-txt b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hdr .aq-brand-txt i{font-size:8px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #hdr .aq-top-actions{gap:4px;flex:0 0 auto}
+  #hdr .aq-cart{padding:7px 8px;gap:4px}
+  #hdr .aq-cart-l{display:none}
+  #hdr .aq-ic,#hdr .aq-burger{width:34px;height:34px}
+}
+@media (max-width:365px){
+  #hdr .aq-brand-txt i{display:none}
+  #hdr .aq-brand-txt b{font-size:12.5px}
+  #hdr .aq-strip{font-size:9.5px}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -34,61 +64,3 @@ body:has(#hdr .aq-brand) #aq-enter{display:none!important}
   <main id="main" tabindex="-1"></main>
   <div id="cart-host"></div>
   <nav id="nav" class="nav" aria-label="التنقل الرئيسي"></nav>
-</div>
-<div id="layers"></div>
-<div id="print-area" aria-hidden="true"></div>
-<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
-<div id="announcer" class="sr-only" aria-live="polite"></div>
-<noscript>
-  <div style="padding:28px;text-align:center;font-family:sans-serif">
-    <h1>أكوا جلوبال</h1>
-    <p>التطبيق محتاج تفعيل الجافاسكريبت عشان يشتغل.</p>
-  </div>
-</noscript>
-<script src="js/seed.js?v=38" defer></script>
-<script src="js/noseed.js?v=38" defer></script>
-<script src="js/store.js?v=38" defer></script>
-<script src="js/ui.js?v=39" defer></script>
-<script src="js/guard.js?v=38" defer></script>
-<script src="js/charts.js?v=38" defer></script>
-<script src="js/qrcode.js?v=38" defer></script>
-<script src="js/screens-a.js?v=38" defer></script>
-<script src="js/screens-b.js?v=39" defer></script>
-<script src="js/sheets.js?v=41" defer></script>
-<script src="js/app.js?v=43" defer></script><script>
-/* Firebase public web config. Public by design (it ships in every web client);
-   access to the data itself is controlled by the Realtime Database rules. */
-window.AQUA_FB_CONFIG = {
-  apiKey: "AIzaSyDxDGCXgT0UejfutkeJGWbPJQlqlFmcCbM",
-  authDomain: "aqua-global-f7311.firebaseapp.com",
-  databaseURL: "https://aqua-global-f7311-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "aqua-global-f7311",
-  storageBucket: "aqua-global-f7311.firebasestorage.app",
-  messagingSenderId: "984605225613",
-  appId: "1:984605225613:web:9d04392b33277e583e68c4"
-};
-</script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
-<script src="js/sync-fix.js?v=38" defer></script>
-<script src="js/sync.js?v=38" defer></script>
-<script src="js/auth.js?v=38" defer></script>
-<script src="js/profit.js?v=38" defer></script><script src="js/billing.js?v=38" defer></script><script src="js/inventory.js?v=38" defer></script><script src="js/crm.js?v=38" defer></script><script src="js/crm2.js?v=38" defer></script><script src="js/ops.js?v=38" defer></script><script src="js/backup.js?v=38" defer></script><script src="js/guest.js?v=42" defer></script>
-<script src="js/extras.js?v=3" defer></script>
-<script src="js/drawer.js?v=4" defer></script>
-<script src="js/features.js?v=2" defer></script>
-<script>
-/* the printed shop QR should open the storefront at the site root, not the app */
-window.addEventListener('load', function () {
-  if (typeof qrPayload === 'function') {
-    var orig = qrPayload;
-    window.qrPayload = function (kind, obj) {
-      if (kind === 'shop') return location.origin + location.pathname.replace(/[^/]*$/, '');
-      return orig(kind, obj);
-    };
-  }
-});
-</script>
-</body>
-</html>
