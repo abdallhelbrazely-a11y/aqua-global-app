@@ -987,3 +987,164 @@
 
   window.aquaPro50 = { screen: screen, buildCsv: buildCsv, flags: flags, products: products };
 })();
+
+/* js/pro51.js - price review: category price comparison, shortage summary, copy shortages message
+   Reads state.products only. No customer data, no database writes. */
+(function () {
+  'use strict';
+
+  function e(t) { return (typeof esc === 'function') ? esc(t == null ? '' : String(t)) : String(t == null ? '' : t); }
+  function num(n) { try { return fmtNum(n); } catch (x) { return String(n); } }
+  function money(n) { try { return fmtMoney(n); } catch (x) { return String(Math.round(n || 0)) + ' ج.م'; } }
+  function ok(t) { try { toast(t, 'ok'); } catch (x) {} }
+  function copy(txt, msg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+      else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      ok(msg || 'اتنسخ');
+    } catch (x) { ok('مش قادر أنسخ'); }
+  }
+  function prods() { return (state.products || []).filter(function (p) { return p && p.id; }); }
+  function missing(p) {
+    var m = [];
+    if (!String(p.sku || '').trim()) m.push('كود');
+    if (!String(p.image || '').trim()) m.push('صورة');
+    if (!(Number(p.price) > 0)) m.push('سعر');
+    if (Number(p.stock || 0) <= 0) m.push('مخزون');
+    return m;
+  }
+
+  function groups() {
+    var map = {};
+    prods().forEach(function (p) {
+      var c = String(p.cat || 'من غير تصنيف').trim() || 'من غير تصنيف';
+      if (!map[c]) map[c] = [];
+      map[c].push(p);
+    });
+    var out = Object.keys(map).map(function (c) {
+      var list = map[c];
+      var priced = list.filter(function (p) { return Number(p.price) > 0; });
+      var sum = priced.reduce(function (a, p) { return a + Number(p.price || 0); }, 0);
+      var avg = priced.length ? sum / priced.length : 0;
+      return { cat: c, n: list.length, avg: avg, list: list, priced: priced.length };
+    });
+    out.sort(function (a, b) { return b.n - a.n; });
+    return out;
+  }
+
+  function shortagesText() {
+    var list = prods().map(function (p) { return { p: p, m: missing(p) }; }).filter(function (x) { return x.m.length; });
+    if (!list.length) return 'كل المنتجات بياناتها كاملة ✅';
+    var lines = ['نواقص بيانات المنتجات (' + list.length + '):'];
+    list.forEach(function (x) {
+      lines.push('• ' + (x.p.name || 'منتج') + (x.p.sku ? ' (' + x.p.sku + ')' : '') + ' — ناقص: ' + x.m.join('، '));
+    });
+    return lines.join('\n');
+  }
+
+  function screen() {
+    var sortBy = ui.aq51sort || 'cat';
+    var gs = groups();
+    var all = prods();
+    var short = all.filter(function (p) { return missing(p).length > 0; });
+    var noPrice = all.filter(function (p) { return !(Number(p.price) > 0); }).length;
+
+    var h = '<div style="padding:0 0 24px">';
+    h += '<div class="card" style="margin-bottom:12px">';
+    h += '<div style="font-weight:800;font-size:17px">مراجعة الأسعار والنواقص</div>';
+    h += '<div style="font-size:12px;color:#7d918d;margin-top:4px">متوسط سعر كل تصنيف، والمنتجات اللي سعرها بعيد عن المتوسط، وقائمة النواقص جاهزة للنسخ.</div>';
+    h += '<div style="display:flex;gap:14px;margin-top:12px">';
+    h += '<div style="flex:1;background:#f2f8f6;border-radius:12px;padding:10px"><div style="font-size:11px;color:#546b67">منتجات</div><div style="font-weight:800;font-size:16px">' + num(all.length) + '</div></div>';
+    h += '<div style="flex:1;background:#fff4e5;border-radius:12px;padding:10px"><div style="font-size:11px;color:#8a5a12">نواقص بيانات</div><div style="font-weight:800;font-size:16px">' + num(short.length) + '</div></div>';
+    h += '<div style="flex:1;background:#fdeaea;border-radius:12px;padding:10px"><div style="font-size:11px;color:#8a2b2b">من غير سعر</div><div style="font-weight:800;font-size:16px">' + num(noPrice) + '</div></div>';
+    h += '</div>';
+    h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">';
+    h += '<button class="btn" data-act="aq51-copyshort" style="padding:8px 12px;font-size:12px">انسخ قائمة النواقص</button>';
+    h += '<button class="btn ghost" data-act="aq51-sort" style="padding:8px 12px;font-size:12px">' + (sortBy === 'cat' ? 'ترتيب: التصنيف' : 'ترتيب: الفرق عن المتوسط') + '</button>';
+    h += '</div></div>';
+
+    if (!all.length) {
+      h += '<div class="card"><div style="font-size:12px;color:#7d918d">مفيش منتجات لسه.</div></div></div>';
+      return h;
+    }
+
+    if (sortBy === 'cat') {
+      gs.forEach(function (g) {
+        h += '<div class="card" style="margin-bottom:10px;padding:12px">';
+        h += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">';
+        h += '<div style="font-weight:800;font-size:14px">' + e(g.cat) + '</div>';
+        h += '<div style="font-size:11px;color:#546b67;white-space:nowrap">' + num(g.n) + ' منتج</div></div>';
+        h += '<div style="font-size:12px;color:#7d918d;margin-top:4px">متوسط السعر ' + money(g.avg) + (g.priced < g.n ? ' · ' + num(g.n - g.priced) + ' من غير سعر' : '') + '</div>';
+        g.list.slice(0, 6).forEach(function (p) {
+          var diff = Number(p.price || 0) - g.avg;
+          var tag = '';
+          if (g.avg > 0 && Number(p.price) > 0 && Math.abs(diff) / g.avg >= 0.35) {
+            tag = diff > 0
+              ? '<span style="background:#fff4e5;color:#8a5a12;border-radius:999px;padding:2px 8px;font-size:10px">أعلى من المتوسط</span>'
+              : '<span style="background:#eaf5ef;color:#1f5c46;border-radius:999px;padding:2px 8px;font-size:10px">أقل من المتوسط</span>';
+          }
+          h += '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:12px"><div>' + e(p.name || 'منتج') + ' ' + tag + '</div><div style="white-space:nowrap;color:#0f4c46;font-weight:700">' + money(p.price || 0) + '</div></div>';
+        });
+        h += '</div>';
+      });
+    } else {
+      var rows = all.filter(function (p) { return Number(p.price) > 0; }).map(function (p) {
+        var c = String(p.cat || 'من غير تصنيف');
+        var g = gs.filter(function (x) { return x.cat === c; })[0];
+        var avg = g ? g.avg : 0;
+        return { p: p, avg: avg, diff: Number(p.price || 0) - avg, pct: avg > 0 ? (Number(p.price || 0) - avg) / avg : 0 };
+      }).sort(function (a, b) { return Math.abs(b.pct) - Math.abs(a.pct); });
+      rows.slice(0, 25).forEach(function (r) {
+        var pct = Math.round(r.pct * 100);
+        h += '<div class="card" style="margin-bottom:8px;padding:11px;display:flex;justify-content:space-between;gap:8px;align-items:center">';
+        h += '<div><div style="font-weight:700;font-size:13px">' + e(r.p.name || 'منتج') + '</div><div style="font-size:11px;color:#7d918d">' + e(String(r.p.cat || 'من غير تصنيف')) + ' · متوسط التصنيف ' + money(r.avg) + '</div></div>';
+        h += '<div style="text-align:left;white-space:nowrap"><div style="font-weight:800;color:#0f4c46">' + money(r.p.price || 0) + '</div><div style="font-size:11px;color:' + (pct > 0 ? '#8a5a12' : '#1f5c46') + '">' + (pct > 0 ? '+' : '') + num(pct) + '%</div></div>';
+        h += '</div>';
+      });
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function hook() {
+    if (typeof window.screen !== 'function' || window.screen.__pro51) return;
+    var prev = window.screen;
+    var s = function (u) {
+      try { if (ui.tab === 'prodcmp') return screen(); } catch (x) {}
+      var h = prev.apply(this, arguments);
+      try {
+        if (u && u.role !== 'client' && ui.tab === 'more' && h.indexOf('aq51-open') < 0) {
+          h = h + '<button class="row" style="width:100%" data-act="aq51-open"><div class="thumb">' + (typeof icon === 'function' ? icon('chart', 18) : '') + '</div>'
+            + '<div class="row-main"><div class="row-title">مراجعة الأسعار والنواقص</div><div class="row-sub">متوسط سعر كل تصنيف وقائمة النواقص</div></div><span class="chev">›</span></button>';
+        }
+      } catch (x) {}
+      return h;
+    };
+    s.__pro51 = true;
+    window.screen = s;
+  }
+
+  function register() {
+    try {
+      var list = (window.aquaPro28 && window.aquaPro28.screens) || null;
+      if (Array.isArray(list) && !list.some(function (x) { return x && x.t === 'prodcmp'; })) {
+        list.push({ t: 'prodcmp', n: 'مراجعة الأسعار', d: 'متوسط التصنيف والنواقص', i: 'chart', r: 'admin' });
+      }
+    } catch (x) {}
+  }
+
+  hook();
+  register();
+  setTimeout(hook, 1400);
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'aq51-open') { ev.preventDefault(); ui.tab = 'prodcmp'; try { render({ animate: true }); } catch (x) { render(); } return; }
+    if (act === 'aq51-sort') { ev.preventDefault(); ui.aq51sort = (ui.aq51sort === 'gap') ? 'cat' : 'gap'; render(); return; }
+    if (act === 'aq51-copyshort') { ev.preventDefault(); copy(shortagesText(), 'اتنسخت قائمة النواقص'); return; }
+  }, true);
+
+  window.aquaPro51 = { screen: screen, groups: groups, shortagesText: shortagesText };
+})();
