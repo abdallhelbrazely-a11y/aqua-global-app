@@ -4,7 +4,9 @@
 
   function phone() {
     var s = (state && state.settings) || {};
-    return s.phone || '+201212196436';
+    var p = String(s.phone || '').trim();
+    if (!p || p === '01000000001') return '+201212196436';
+    return p;
   }
   function shopName() { return ((state && state.settings && state.settings.shopName) || 'أكوا جلوبال'); }
 
