@@ -10,6 +10,7 @@
   function save() { try { persistOrWarn(); } catch (x) {} }
   function log(a, d) { try { if (window.aqLog) window.aqLog(a, d); } catch (x) {} }
   function rid(p) { return p + Math.random().toString(36).slice(2, 9); }
+  function db() { try { return (window.firebase && window.firebase.database()) || null; } catch (x) { return null; } }
   function dayStr(ts) { try { return new Date(ts).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (x) { return ''; } }
 
   function css() {
@@ -216,7 +217,7 @@
     var item = { id: 'bk' + Date.now(), at: Date.now(), label: label || 'تلقائي', data: data };
     var list = bkAll(); list.unshift(item); bkWrite(list);
     cfg.lastAt = item.at;
-    try { if (window.fb) window.fb.database().ref('/shops/aqua/backups/' + item.id).set({ at: item.at, label: item.label, data: data }); } catch (x) {}
+    try { var d = db(); if (d) d.ref('/shops/aqua/backups/' + item.id).set({ at: item.at, label: item.label, data: data }); } catch (x) {}
     return item;
   }
   function maybeAuto() {
@@ -242,7 +243,7 @@
     var cfg = bkCfg();
     var list = bkAll();
     var h = '<div class="aq20"><div class="c2"><h3>النسخ الاحتياطية</h3>'
-      + '<div class="hint">النسخة بتتحفظ على الجهاز ده وكمان على السحابة. النسخ التلقائي بيشتغل أول ما تفتح التطبيق لو الميعاد عدّى.</div>'
+      + '<div class="hint">النسخة بتتحفظ على الجهاز ده، وبتتبعت كمان للسحابة كنسخة أمان. النسخ التلقائي بيشتغل أول ما تفتح التطبيق لو الميعاد عدّى.</div>'
       + '<div style="margin-top:8px"><button class="b2 ' + (cfg.every === 'day' ? 'on' : 'gh') + '" data-act="aq-bk-every" data-e="day">كل يوم</button>'
       + '<button class="b2 ' + (cfg.every === 'week' ? 'on' : 'gh') + '" data-act="aq-bk-every" data-e="week">كل أسبوع</button></div>'
       + '<div class="hint" style="margin-top:6px">آخر نسخة: ' + (list.length ? dayStr(list[0].at) : 'مفيش') + ' · عدد النسخ المحفوظة: ' + list.length + ' من ' + cfg.keep + '</div>'
@@ -296,7 +297,7 @@
       ev.preventDefault();
       var id2 = t.getAttribute('data-id');
       bkWrite(bkAll().filter(function (x) { return x.id !== id2; }));
-      try { if (window.fb) window.fb.database().ref('/shops/aqua/backups/' + id2).remove(); } catch (x) {}
+      try { var d2 = db(); if (d2) d2.ref('/shops/aqua/backups/' + id2).remove(); } catch (x) {}
       ok('اتمسحت'); render(); return;
     }
   }, true);
