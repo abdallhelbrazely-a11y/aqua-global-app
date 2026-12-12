@@ -8,7 +8,7 @@
   function bad(t) { try { toast(t, 'err'); } catch (x) {} }
   function save() { try { persistOrWarn(); } catch (x) {} }
   var DEF = {
-    reminder: 'أهلاً {name}، فاكرينك بكرة {date} الساعة {slot}. فني أكوا جلوبال هيجيلك في الميعاد.',
+    reminder: 'أهلاً {name}، موعدك {date} الساعة {slot}. فني أكوا جلوبال هيجيلك في الميعاد.',
     prep: 'قبل الزيارة يا {name}: خلي مكان التركيب فاضي، والمياه متاحة، وقفل المحبس لو فيه تسريب. أي استفسار كلمنا.',
     followup: 'أهلاً {name}، إحنا حابين نتطمن على التركيب. كل حاجة شغالة تمام؟ لو فيه أي مشكلة قولنا.',
     review: 'يسعدنا لو قيّمت تجربتك مع أكوا جلوبال على جوجل، رأيك بيفرق معانا: {url}'
@@ -16,7 +16,7 @@
   function cfg() {
     state.settings = state.settings || {};
     if (!state.settings.msg) state.settings.msg = {};
-    Object.keys(DEF).forEach(function (k) { if (!state.settings.msg[k]) state.settings.msg[k] = DEF[k]; });
+    Object.keys(DEF).forEach(function (k) { if (!state.settings.msg[k] || String(state.settings.msg[k]).indexOf('فاكرينك بكرة') > -1) state.settings.msg[k] = DEF[k]; });
     if (state.settings.reviewUrl == null) state.settings.reviewUrl = '';
     return state.settings.msg;
   }
