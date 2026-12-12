@@ -225,6 +225,8 @@
     try { new MutationObserver(scheduleMount).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
 
+  try { setInterval(mount, 700); } catch (e) {}
+
   function hook() {
     if (typeof window.render !== 'function' || window.render.__polish) return;
     var prev = window.render;
