@@ -21,6 +21,7 @@
   };
   function allowed(tab, role) {
     if (!tab) return true;
+    try { var uu = me(); if (uu && Array.isArray(uu.screenDeny) && uu.screenDeny.indexOf(tab) > -1) return false; } catch (x) {}
     var deny = DENY[role];
     if (!deny) deny = DENY.client;
     return deny.indexOf(tab) < 0;
