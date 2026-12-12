@@ -376,6 +376,7 @@ var forms = {
     var netSub = Math.max(0, subtotal - discount);
     var tax = Math.round(netSub*Number(state.settings.taxRate||0))/100;
     var u = me();
+    try { var __cr = (window.aqCreditCheck ? window.aqCreditCheck(u.id, netSub + tax) : null); if (__cr && !__cr.ok) { toast('العميل وصل لحد الائتمان (' + Math.round(__cr.c.used) + ' من ' + Math.round(__cr.c.limit) + ')، لازم تحصيل قبل أوردر جديد', 'err'); return; } } catch (e) {}
     var order = {
       id:uid('o'), code:nextCode('order'), clientId:u.id, items:items,
       total:netSub + tax, discount:discount, coupon:(cpn?cpn.code:null), status:'new', createdAt:Date.now(), branchId:(state.settings&&state.settings.branch)||'main',
