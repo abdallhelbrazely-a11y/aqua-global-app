@@ -21,7 +21,7 @@
   }
   function shCfg() {
     state.settings = state.settings || {};
-    if (!state.settings.shipping) state.settings.shipping = { fee: 30, freeOver: 500, on: true };
+    if (!state.settings.shipping) state.settings.shipping = { fee: 30, freeOver: 500, on: false };
     return state.settings.shipping;
   }
   window.__aqShip = {
