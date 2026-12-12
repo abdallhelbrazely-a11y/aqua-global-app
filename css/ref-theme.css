@@ -154,3 +154,14 @@ body{font-size:13px}
 .aq-drawer-lbl{flex:1}
 .aq-drawer-chev{color:#9aa8a1;display:flex;transform:scaleX(-1)}
 .aq-drawer-foot{padding:14px 16px;border-top:1px solid rgba(20,63,56,.08);color:#53665e;font-size:12.5px;display:flex;align-items:center;gap:6px}
+
+/* the top strip replaces the bottom bar entirely */
+.nav{display:none !important}
+#app{padding-bottom:0}
+#hdr{position:sticky;top:0;z-index:900;background:#fff;box-shadow:0 2px 12px rgba(20,63,56,.08);padding:0}
+.aq-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:#143f38;color:#dfeae2;font-size:10.5px}
+.aq-strip span{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.aq-strip a{color:#fff;text-decoration:none}
+.aq-top{position:static;box-shadow:none;padding:8px 12px}
+.aq-sub{position:static;background:#fff;border-bottom:1px solid rgba(20,63,56,.08);padding:6px 10px}
+#main{padding-bottom:16px}
