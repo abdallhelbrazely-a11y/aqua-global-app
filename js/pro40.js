@@ -683,3 +683,48 @@
 
   window.aquaPro45 = { helpScreen: helpScreen, historyScreen: historyScreen };
 })();
+
+
+/* js/pro46.js - header menu icon as three lines, and no routine "connected" toast */
+(function () {
+  'use strict';
+
+  var BURGER_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'
+    + '<line x1="4" y1="7" x2="20" y2="7"></line>'
+    + '<line x1="4" y1="12" x2="20" y2="12"></line>'
+    + '<line x1="4" y1="17" x2="20" y2="17"></line></svg>';
+
+  function paintBurger() {
+    var btns = document.querySelectorAll('[data-act="drawer-open"], button.aq-burger');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b || b.dataset.aq46 === '1') continue;
+      b.innerHTML = BURGER_SVG;
+      b.dataset.aq46 = '1';
+      b.setAttribute('aria-label', 'القائمة');
+    }
+  }
+
+  /* the routine sync success toast is noise; real failures must stay visible */
+  function quiet() {
+    if (typeof window.toast !== 'function' || window.toast.__aq46) return;
+    var prev = window.toast;
+    var w = function (msg, kind) {
+      var m = String(msg == null ? '' : msg);
+      var k = String(kind || 'ok');
+      if (k === 'ok' && (m.indexOf('متصل بالسيرفر') >= 0 || m.indexOf('البيانات بتزامن') >= 0)) return;
+      return prev.apply(this, arguments);
+    };
+    w.__aq46 = true;
+    window.toast = w;
+  }
+
+  function boot() { try { quiet(); } catch (x) {} try { paintBurger(); } catch (x) {} }
+
+  boot();
+  setTimeout(boot, 800);
+  setTimeout(boot, 2500);
+  setInterval(function () { try { paintBurger(); } catch (x) {} }, 2000);
+
+  window.aquaPro46 = { paintBurger: paintBurger, quiet: quiet };
+})();
