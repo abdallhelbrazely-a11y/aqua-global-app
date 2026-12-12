@@ -21,6 +21,35 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap">
 <link rel="stylesheet" href="css/ref-theme.css?v=3">
 <link rel="stylesheet" href="css/print.css?v=38" media="print">
+<style id="aq-fix">
+/* ---- phone-width layout fixes ---- */
+.prod-tile{position:relative;overflow:hidden}
+.prod-tile img.aq-pimg{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;border-radius:12px;display:block}
+#hdr{display:block}
+#hdr .aq-strip{width:100%;box-sizing:border-box}
+#hdr .aq-top{width:100%;box-sizing:border-box}
+@media (max-width:430px){
+  #hdr .aq-strip{display:flex;flex-wrap:nowrap;gap:6px;padding:5px 8px;font-size:10px;line-height:1.4;justify-content:space-between;align-items:center}
+  #hdr .aq-strip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #hdr .aq-strip span:first-child{flex:0 0 auto}
+  #hdr .aq-strip span:last-child{flex:1 1 auto;justify-content:flex-end}
+  #hdr .aq-top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:8px}
+  #hdr .aq-brand{gap:6px;min-width:0;flex:1 1 auto;overflow:hidden}
+  #hdr .aq-logo{width:30px;height:30px;flex:0 0 auto}
+  #hdr .aq-brand-txt{min-width:0;flex:1 1 auto}
+  #hdr .aq-brand-txt b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hdr .aq-brand-txt i{font-size:8px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #hdr .aq-top-actions{gap:4px;flex:0 0 auto}
+  #hdr .aq-cart{padding:7px 8px;gap:4px}
+  #hdr .aq-cart-l{display:none}
+  #hdr .aq-ic,#hdr .aq-burger{width:34px;height:34px}
+}
+@media (max-width:365px){
+  #hdr .aq-brand-txt i{display:none}
+  #hdr .aq-brand-txt b{font-size:12.5px}
+  #hdr .aq-strip{font-size:9.5px}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
