@@ -27,7 +27,7 @@
 
   function trackUrl(code) {
     var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
-    return base + 'track.html?code=' + encodeURIComponent(String(code || ''));
+    return base + 'follow.html?code=' + encodeURIComponent(String(code || ''));
   }
 
   function copyText(txt, msg) {
