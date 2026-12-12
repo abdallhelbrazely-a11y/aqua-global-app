@@ -172,8 +172,8 @@
         if (!(Number(j.createdAt) > now - 6 * 60000)) return;
         fresh.push({ kind: 'job', id: j.id, code: j.code, type: j.type });
       });
-      var __sheetOpen = !!(document.querySelector('.sheet') || document.querySelector('#aq26-modal') || document.querySelector('#aq24-modal') || document.querySelector('#aq-auth-modal'));
-      if (__sheetOpen) fresh = fresh.filter(function (f) { return f.kind !== 'order'; });
+      /* الأوردر بياخد تأكيد واحد بس من التطبيق نفسه — مفيش مودال تاني وراه */
+      fresh = fresh.filter(function (f) { return f.kind !== 'order'; });
       if (!fresh.length) return;
       fresh.forEach(function (f) { shown[(f.kind === 'order' ? 'o' : 'j') + f.id] = 1; });
       showConfirm(fresh[fresh.length - 1]);
