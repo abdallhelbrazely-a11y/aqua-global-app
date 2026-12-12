@@ -636,7 +636,7 @@
       try { if (ui.tab === 'ordhist') return historyScreen(); } catch (x) {}
       var h = prev.apply(this, arguments);
       try {
-        if (u && u.role !== 'client' && ui.tab === 'more') {
+        if (u && u.role !== 'client' && ui.tab === 'more' && h.indexOf('aq45-open') < 0) {
           h = h + '<button class="row" style="width:100%" data-act="aq45-open" data-tab="ordhist"><div class="thumb">' + (typeof icon === 'function' ? icon('clock', 18) : '') + '</div>'
             + '<div class="row-main"><div class="row-title">سجل الأوردر</div><div class="row-sub">كل حركة على الأوردر بالتاريخ</div></div><span class="chev">›</span></button>'
             + '<button class="row" style="width:100%" data-act="aq45-open" data-tab="help"><div class="thumb">' + (typeof icon === 'function' ? icon('help', 18) : '') + '</div>'
