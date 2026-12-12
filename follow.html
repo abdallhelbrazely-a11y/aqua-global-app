@@ -107,9 +107,15 @@
     return h;
   }
 
+  function lastUpdate(o) {
+    var hist = Array.isArray(o.history) ? o.history : [];
+    var best = Number(o.createdAt || 0);
+    hist.forEach(function (h) { if (h && h.at && Number(h.at) > best) best = Number(h.at); });
+    return best ? dt(best) : '';
+  }
+
   function render(o, st) {
     var items = Array.isArray(o.items) ? o.items : [];
-    var count = items.reduce(function (s, it) { return s + Number((it && it.qty) || 1); }, 0);
     var h = '<div class="card">';
     h += '<div class="muted">أوردر رقم</div><div class="code">#' + esc(o.code || code) + '</div>';
     h += '<div class="muted" style="margin-top:6px">' + esc(dt(o.createdAt)) + '</div>';
@@ -118,9 +124,8 @@
     h += '</div>';
 
     h += '<div class="card">';
-    h += '<div class="row"><span class="muted">الإجمالي</span><b>' + esc(money(o.total)) + '</b></div>';
-    h += '<div class="row"><span class="muted">عدد الأصناف</span><b>' + esc(count) + '</b></div>';
-    if (o.address) h += '<div class="row"><span class="muted">العنوان</span><b style="text-align:left;max-width:60%">' + esc(String(o.address).slice(0, 90)) + '</b></div>';
+    h += '<div class="row"><span class="muted">حالة الطلب</span><b>' + esc(o.status === 'cancelled' ? 'ملغي' : 'شغال') + '</b></div>';
+    h += '<div class="row"><span class="muted">التحديث</span><b>' + esc(lastUpdate(o)) + '</b></div>';
     h += '</div>';
 
     h += '<div class="btns">';
@@ -139,7 +144,7 @@
     db.ref('/shops/aqua/settings').once('value').then(function (s) {
       var st = s.val() || {};
       if (st.shopName) { document.getElementById('shop').textContent = st.shopName; document.title = 'متابعة الطلب - ' + st.shopName; }
-      return db.ref('/shops/aqua/orders').once('value').then(function (snap) {
+      return db.ref('/shops/aqua/public').once('value').then(function (snap) {
         var all = snap.val() || {};
         var want = digits(code);
         var raw = String(code).trim().toUpperCase();
@@ -147,7 +152,7 @@
         Object.keys(all).forEach(function (k) {
           var o = all[k] || {};
           var oc = String(o.code || '');
-          if (!found && (oc === raw || (want && digits(oc) === want) || String(o.id) === code)) found = o;
+          if (!found && (oc === raw || (want && digits(oc) === want) || String(k) === code)) found = o;
         });
         if (!found) { fail('مفيش طلب بالكود ده', 'اتأكد من الكود أو اطلب اللينك من المحل.'); return; }
         render(found, st);
