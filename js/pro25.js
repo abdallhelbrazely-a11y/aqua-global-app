@@ -261,8 +261,8 @@
       } catch (x) {}
       var h = prev.apply(this, arguments);
       try {
-        if (u && u.role !== 'client' && ui.tab === 'more') h = h + moreRows();
-        if (u && u.role !== 'client' && ui.tab === 'home') h = stockAlertCard() + h;
+        if (u && u.role === 'admin' && ui.tab === 'more') h = h + moreRows();
+        if (u && u.role === 'admin' && ui.tab === 'home') h = stockAlertCard() + h;
       } catch (x) {}
       return h;
     };
