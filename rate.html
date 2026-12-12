@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f4c46">
+<title>قيّم خدمتك · أكوا جلوبال</title>
+<style>
+  :root { --brand:#0f4c46; --brand2:#12897c; --bg:#f2f6f5; --ink:#16211f; --muted:#5d6f6b; --gold:#f0b429; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  .wrap { max-width: 430px; margin: 0 auto; padding: 22px 16px 40px; }
+  .head { text-align:center; margin-bottom: 18px; }
+  .logo { font-size: 22px; font-weight: 900; color: var(--brand); letter-spacing: .3px; }
+  .sub { font-size: 10px; letter-spacing: 3px; color: var(--muted); margin-top: 2px; }
+  .card { background:#fff; border-radius: 18px; padding: 20px 16px; box-shadow: 0 8px 26px rgba(15,76,70,.10); }
+  h1 { font-size: 18px; margin: 0 0 6px; }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .stars { display:flex; justify-content:center; gap: 8px; margin: 18px 0 6px; direction: ltr; }
+  .star { background:none; border:0; font-size: 40px; line-height:1; cursor:pointer; color: #d5dcdb; transition: transform .1s, color .1s; padding:0 2px; }
+  .star.on { color: var(--gold); }
+  .star:active { transform: scale(.92); }
+  textarea { width:100%; min-height: 92px; margin-top: 14px; padding: 11px; border-radius: 12px; border: 1px solid #d8e2e0; font-family: inherit; font-size: 14px; resize: vertical; }
+  .btn { display:block; width:100%; margin-top: 16px; padding: 14px; border:0; border-radius: 14px; background: var(--brand); color:#fff; font-size: 16px; font-weight: 800; font-family: inherit; cursor:pointer; }
+  .btn[disabled] { opacity:.5; }
+  .btn.ghost { background:#eef4f3; color: var(--brand); }
+  .code { display:inline-block; margin-top: 4px; font-weight: 800; color: var(--brand); }
+  .ok { text-align:center; }
+  .ok .big { font-size: 46px; margin-bottom: 6px; }
+  .wa { display:inline-block; margin-top: 14px; color: var(--brand2); text-decoration:none; font-weight: 700; }
+  .foot { text-align:center; margin-top: 18px; font-size: 11px; color: var(--muted); }
+  .err { color:#b3261e; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">أكوا جلوبال</div>
+    <div class="sub">AQUA GLOBAL</div>
+  </div>
+  <div id="app" class="card"><div class="hint">بنجهّز صفحة التقييم…</div></div>
+  <div class="foot">رأيك بيساعدنا نقدّم خدمة أحسن</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function () {
+  'use strict';
+  var cfg = {
+    apiKey: "AIzaSyDxDGCXgT0UejfutkeJGWbPJQlqlFmcCbM",
+    authDomain: "aqua-global-f7311.firebaseapp.com",
+    databaseURL: "https://aqua-global-f7311-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "aqua-global-f7311",
+    storageBucket: "aqua-global-f7311.firebasestorage.app",
+    messagingSenderId: "984605225613",
+    appId: "1:984605225613:web:9d04392b33277e583e68c4"
+  };
+  var WA = '201212196436';
+  var db = firebase.initializeApp(cfg).database();
+  var app = document.getElementById('app');
+  var code = '';
+  try { code = String((new URLSearchParams(location.search)).get('code') || '').trim(); } catch (e) { code = ''; }
+  var found = null, stars = 0;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function starsHTML(n) { var h = '<div class="stars">'; for (var i = 1; i <= 5; i++) h += '<button class="star' + (i <= n ? ' on' : '') + '" data-n="' + i + '" aria-label="' + i + '">★</button>'; return h + '</div>'; }
+  function thanks(st) {
+    app.className = 'card ok';
+    app.innerHTML = '<div class="big">🙏</div><h1>شكراً ليك' + (found && found.name ? ' يا ' + esc(found.name.split(' ')[0]) : '') + '!</h1>'
+      + '<div class="hint">تقييمك اتسجل' + (st ? ' (' + st + ' من 5)' : '') + '. رأيك بيساعدنا نكون أحسن.</div>'
+      + '<a class="wa" href="https://wa.me/' + WA + '">لو محتاج حاجة كلّمنا واتساب</a>';
+  }
+  function form() {
+    app.className = 'card';
+    app.innerHTML = '<h1>قيّم خدمتك</h1><div class="hint">أوردر <span class="code">#' + esc(found.code || code) + '</span></div>'
+      + starsHTML(stars)
+      + '<textarea id="txt" placeholder="اكتب رأيك في الخدمة (اختياري)"></textarea>'
+      + '<button class="btn" id="send" disabled>ابعت التقييم</button>';
+    app.querySelectorAll('.star').forEach(function (b) {
+      b.addEventListener('click', function () {
+        stars = Number(b.getAttribute('data-n')) || 0;
+        app.querySelectorAll('.star').forEach(function (x) { x.classList.toggle('on', Number(x.getAttribute('data-n')) <= stars); });
+        document.getElementById('send').disabled = !stars;
+      });
+    });
+    document.getElementById('send').addEventListener('click', function () {
+      if (!stars) return;
+      var btn = document.getElementById('send');
+      btn.disabled = true; btn.textContent = 'بنحفظ…';
+      var txt = String((document.getElementById('txt') || {}).value || '').slice(0, 500);
+      db.ref('/shops/aqua/orders/' + found.id).update({ rating: stars, ratingText: txt, ratingAt: Date.now() })
+        .then(function () { thanks(stars); })
+        .catch(function () { btn.disabled = false; btn.textContent = 'ابعت التقييم'; app.querySelector('.hint').insertAdjacentHTML('afterend', '<div class="err">مقدرناش نحفظ التقييم. جرّب تاني.</div>'); });
+    });
+  }
+
+  if (!code) { app.innerHTML = '<h1>لينك مش مظبوط</h1><div class="hint">اللينك لازم يكون فيه كود الأوردر.</div>'; return; }
+
+  db.ref('/shops/aqua/orders').once('value').then(function (snap) {
+    var all = snap.val() || {};
+    var wanted = String(code).replace(/\D/g, '');
+    Object.keys(all).forEach(function (k) {
+      var o = all[k] || {};
+      if (String(o.code || '') === wanted) {
+        found = { id: k, code: o.code, name: '', rating: Number(o.rating || 0), clientId: o.clientId };
+      }
+    });
+    if (!found) {
+      app.innerHTML = '<h1>مفيش أوردر بالكود ده</h1><div class="hint">اتأكد من الكود اللي في الرسالة، أو كلّمنا واتساب.</div><a class="wa" href="https://wa.me/' + WA + '">كلّمنا واتساب</a>';
+      return null;
+    }
+    return db.ref('/shops/aqua/users').once('value').then(function (us) {
+      var usv = us.val() || {};
+      var u = found.clientId ? usv[found.clientId] : null;
+      if (u && u.name) found.name = u.name;
+    }).then(function () {
+      if (found.rating > 0) { thanks(found.rating); return; }
+      form();
+    });
+  }).catch(function () {
+    app.innerHTML = '<h1>حصلت مشكلة</h1><div class="hint">مقدرناش نفتح صفحة التقييم. جرّب تحدّث الصفحة.</div>';
+  });
+})();
+</script>
+</body>
+</html>
