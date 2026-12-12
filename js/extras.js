@@ -13,6 +13,7 @@
     if (!s.calc || typeof s.calc !== 'object') s.calc = {};
     if (!s.calc.bottle || typeof s.calc.bottle !== 'object') s.calc.bottle = { unit: 50, tiers: [{ min: 10, off: 5 }, { min: 25, off: 10 }, { min: 50, off: 15 }] };
     if (!s.calc.member || typeof s.calc.member !== 'object') s.calc.member = { unit: 150, tiers: [{ min: 5, off: 5 }, { min: 20, off: 10 }] };
+    if (!s.hero || typeof s.hero !== 'object') s.hero = { headline: 'فلترة المياه، من التركيب للصيانة.', sub: 'اختار الفلتر المناسب لبيتك، واحجز التركيب وتابع مواعيد تغيير الشمعات من مكان واحد.', b1: 'تصفح المنتجات', b2: 'باقات الصيانة', image: '' };
     if (!s.invoice || typeof s.invoice !== 'object') s.invoice = { shopName: 'أكوا جلوبال', taxNumber: '', showTax: false, showSerial: true, footer: 'شكراً لتعاملكم معنا' };
     return s;
   }
@@ -112,10 +113,31 @@
     return h;
   }
 
+  function heroTab() {
+    var v = settings().hero;
+    var h = '<div class="seg" style="margin-bottom:12px">' +
+      '<button data-act="price-tab" data-tab="coupons" aria-pressed="false">الكوبونات</button>' +
+      '<button data-act="price-tab" data-tab="calc" aria-pressed="false">الحاسبة</button>' +
+      '<button data-act="price-tab" data-tab="invoice" aria-pressed="false">الفاتورة</button>' +
+      '<button data-act="price-tab" data-tab="hero" aria-pressed="true">البانر</button>' +
+      '</div>';
+    h += '<form data-form="hero-save" novalidate>' +
+      '<div class="field"><label for="hr-head">عنوان البانر</label><input class="input" id="hr-head" name="headline" value="' + esc(v.headline) + '" maxlength="80"></div>' +
+      '<div class="field"><label for="hr-sub">السطر التوضيحي</label><textarea class="textarea" id="hr-sub" name="sub" maxlength="200">' + esc(v.sub) + '</textarea></div>' +
+      '<div class="field"><label for="hr-b1">نص الزر الأول</label><input class="input" id="hr-b1" name="b1" value="' + esc(v.b1) + '" maxlength="30"></div>' +
+      '<div class="field"><label for="hr-b2">نص الزر الثاني</label><input class="input" id="hr-b2" name="b2" value="' + esc(v.b2) + '" maxlength="30"></div>' +
+      '<div class="field"><label for="hr-img">صورة البانر</label><input class="input" id="hr-img" name="img" type="file" accept="image/*"><p class="hint">بتترفع وتتحفظ مع بيانات المحل، وتظهر على المتجر على طول.</p></div>' +
+      (v.image ? '<div style="margin:10px 0"><img src="' + v.image + '" alt="" style="width:100%;border-radius:12px;display:block"></div>' : '<div class="hint">مفيش صورة مرفوعة — بنعرض شكل افتراضي.</div>') +
+      '<button class="btn block" type="submit">حفظ البانر</button>' +
+      '</form>';
+    return h;
+  }
+
   function pricingHTML(u) {
     var h = '<div class="page-head"><div><h1 class="page-title">الأسعار والفواتير</h1><div class="page-sub">الكوبونات، حاسبة الأسعار، وبيانات الفاتورة</div></div></div>';
     if (tab === 'calc') return h + calcTab();
     if (tab === 'invoice') return h + invoiceTab();
+    if (tab === 'hero') return h + heroTab();
     return h + couponsTab();
   }
 
@@ -202,6 +224,38 @@
         '<div class="kv"><span class="k">الخصم</span><span class="v">' + nfmt(off) + '%</span></div>' +
         '<div class="total-row"><span>الإجمالي</span><span>' + money(Math.round(net)) + '</span></div>';
     };
+
+    forms['hero-save'] = function (f) {
+      var v = formValues(f);
+      var hero = settings().hero;
+      hero.headline = (v.headline || hero.headline).trim();
+      hero.sub = (v.sub || hero.sub).trim();
+      hero.b1 = (v.b1 || hero.b1).trim();
+      hero.b2 = (v.b2 || hero.b2).trim();
+      persistOrWarn(); render(); toast('البانر اتحفظ', 'ok');
+    };
+
+    document.addEventListener('change', function (e) {
+      var inp = e.target;
+      if (!inp || inp.id !== 'hr-img' || !inp.files || !inp.files[0]) return;
+      var file = inp.files[0];
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 900;
+          var w = img.width, hh = img.height;
+          if (w > max) { hh = Math.round(hh * max / w); w = max; }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+          cv.getContext('2d').drawImage(img, 0, 0, w, hh);
+          var data = cv.toDataURL('image/jpeg', 0.78);
+          settings().hero.image = data;
+          persistOrWarn(); render(); toast('الصورة اتحفظت', 'ok');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
 
     forms['invoice-save'] = function (f) {
       var v = formValues(f);
