@@ -43,6 +43,7 @@
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 (function () {
   'use strict';
@@ -96,6 +97,7 @@
 
   if (!code) { app.innerHTML = '<h1>لينك مش مظبوط</h1><div class="hint">اللينك لازم يكون فيه كود الأوردر.</div>'; return; }
 
+  function start() {
   db.ref('/shops/aqua/orders').once('value').then(function (snap) {
     var all = snap.val() || {};
     var wanted = String(code).replace(/\D/g, '');
@@ -120,6 +122,12 @@
   }).catch(function () {
     app.innerHTML = '<h1>حصلت مشكلة</h1><div class="hint">مقدرناش نفتح صفحة التقييم. جرّب تحدّث الصفحة.</div>';
   });
+  }
+
+  try {
+    if (firebase.auth) firebase.auth().signInAnonymously().then(start).catch(start);
+    else start();
+  } catch (e) { start(); }
 })();
 </script>
 </body>
