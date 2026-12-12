@@ -11,17 +11,48 @@
   function shopName() { return ((state && state.settings && state.settings.shopName) || 'أكوا جلوبال'); }
 
   /* ---------- drawer ---------- */
-  function drawerHTML() {
-    var signed = !!(me() && !me().guest);
-    var rows = [
+  function rowsFor(u) {
+    var role = (u && u.role) || 'client';
+    var signed = !!(u && !u.guest);
+    if (role === 'admin') {
+      return [
+        { act: 'drawer-go', tab: 'home', icon: 'home', label: 'الرئيسية' },
+        { act: 'drawer-go', tab: 'orders', icon: 'box', label: 'الطلبات' },
+        { act: 'drawer-go', tab: 'jobs', icon: 'wrench', label: 'الصيانة' },
+        { act: 'drawer-go', tab: 'people', icon: 'users', label: 'المستخدمين' },
+        { act: 'drawer-go', tab: 'messages', icon: 'chat', label: 'الرسائل' },
+        { act: 'drawer-go', tab: 'more', icon: 'grid', label: 'المزيد' },
+        { act: 'drawer-go', tab: 'pricing', icon: 'receipt', label: 'الأسعار والفواتير' },
+        { act: 'drawer-go', tab: 'notifs', icon: 'bell', label: 'الإشعارات' },
+        { act: 'drawer-go', tab: 'settings', icon: 'gear', label: 'الإعدادات' }
+      ];
+    }
+    if (role === 'technician') {
+      return [
+        { act: 'drawer-go', tab: 'home', icon: 'home', label: 'الرئيسية' },
+        { act: 'drawer-go', tab: 'jobs', icon: 'wrench', label: 'مهامي' },
+        { act: 'drawer-go', tab: 'orders', icon: 'box', label: 'الطلبات' },
+        { act: 'drawer-go', tab: 'messages', icon: 'chat', label: 'الرسائل' },
+        { act: 'drawer-go', tab: 'more', icon: 'grid', label: 'المزيد' }
+      ];
+    }
+    return [
       { act: 'drawer-go', tab: 'store', icon: 'store', label: 'المتجر والباقات' },
+      { act: 'drawer-go', tab: 'orders', icon: 'box', label: 'طلباتي' },
+      { act: 'drawer-go', tab: 'jobs', icon: 'wrench', label: 'الصيانة' },
+      { act: 'drawer-go', tab: 'messages', icon: 'chat', label: 'الرسائل' },
       { act: 'drawer-go', tab: 'savings', icon: 'chart', label: 'حاسبة توفير المياه' },
       { act: 'drawer-go', tab: 'faults', icon: 'wrench', label: 'مساعد تشخيص الأعطال' },
-      { act: signed ? 'drawer-account' : 'drawer-login', icon: 'user', label: signed ? ('حسابي — ' + esc(me().name)) : 'تسجيل الدخول / إنشاء حساب' },
+      { act: signed ? 'drawer-account' : 'drawer-login', icon: 'user', label: signed ? ('حسابي — ' + esc(u.name)) : 'تسجيل الدخول / إنشاء حساب' },
       { act: 'drawer-go', tab: 'qrscan', icon: 'qr', label: 'مسح QR فلتر أو شمعة' },
       { act: 'drawer-go', tab: 'about', icon: 'drop', label: 'عن الشركة' },
       { act: 'drawer-go', tab: 'contact', icon: 'phone', label: 'تواصل معنا' }
     ];
+  }
+
+  function drawerHTML() {
+    var u = me();
+    var rows = rowsFor(u);
     return '<div id="aq-drawer" class="aq-drawer" role="dialog" aria-modal="true" aria-label="القائمة">' +
       '<div class="aq-drawer-panel">' +
         '<div class="aq-drawer-head"><div class="aq-drawer-logo">' + icon('drop', 22) + '</div>' +
@@ -52,21 +83,25 @@
 
   /* ---------- header ---------- */
   function headerHTML(u) {
+    var role = (u && u.role) || 'client';
     var n = (typeof cartCount === 'function') ? cartCount() : 0;
     var un = (typeof unreadNotifs === 'function') ? unreadNotifs() : 0;
-    return '<div class="aq-top">' +
+    var sub = subNavHTML(u);
+    return '<div class="aq-strip"><span>' + icon('phone', 12) + ' <a href="tel:' + esc(phone()) + '" dir="ltr">' + esc(phone()) + '</a></span>' +
+      '<span>' + icon('pin', 12) + ' التركيب والصيانة في القاهرة والجيزة</span></div>' +
+      '<div class="aq-top">' +
       '<button class="aq-burger" data-act="drawer-open" aria-label="القائمة">' + icon('grid', 20) + '</button>' +
-      '<button class="aq-brand" data-act="drawer-go" data-tab="store">' +
+      '<button class="aq-brand" data-act="drawer-go" data-tab="' + (role === 'client' ? 'store' : 'home') + '">' +
         '<span class="aq-logo">' + icon('drop', 19) + '</span>' +
         '<span class="aq-brand-txt"><b>' + esc(shopName()) + '</b><i>AQUA GLOBAL</i></span>' +
       '</button>' +
       '<div class="aq-top-actions">' +
-        '<button class="aq-cart" data-act="open-cart" aria-label="السلة">' + icon('cart', 17) +
-          '<span class="aq-cart-n">' + nfmt(n) + '</span><span class="aq-cart-l">السلة</span></button>' +
+        (role === 'client' ? '<button class="aq-cart" data-act="open-cart" aria-label="السلة">' + icon('cart', 17) +
+          '<span class="aq-cart-n">' + nfmt(n) + '</span><span class="aq-cart-l">السلة</span></button>' : '') +
         '<button class="aq-ic" data-act="notifs" aria-label="الإشعارات">' + icon('bell', 19) +
           (un ? '<span class="aq-dot">' + (un > 9 ? '9+' : un) + '</span>' : '') + '</button>' +
         '<button class="aq-ic" data-act="drawer-account" aria-label="حسابي">' + icon('user', 19) + '</button>' +
-      '</div></div>';
+      '</div></div>' + sub;
   }
 
   var SUBS = [
@@ -76,9 +111,33 @@
     { id: 'device', label: 'سجل الجهاز', icon: 'qr' }
   ];
 
-  function subNavHTML() {
-    return '<div class="aq-sub">' + SUBS.map(function (s) {
-      var on = (ui.tab === s.id) || (s.id === 'store' && ui.tab === 'store');
+  function tabsForRole(u) {
+    var role = (u && u.role) || 'client';
+    if (role === 'admin') return [
+      { id: 'home', label: 'الرئيسية', icon: 'home' },
+      { id: 'orders', label: 'الطلبات', icon: 'box' },
+      { id: 'jobs', label: 'الصيانة', icon: 'wrench' },
+      { id: 'people', label: 'المستخدمين', icon: 'users' },
+      { id: 'more', label: 'المزيد', icon: 'grid' }
+    ];
+    if (role === 'technician') return [
+      { id: 'home', label: 'الرئيسية', icon: 'home' },
+      { id: 'jobs', label: 'مهامي', icon: 'wrench' },
+      { id: 'orders', label: 'الطلبات', icon: 'box' },
+      { id: 'messages', label: 'الرسائل', icon: 'chat' }
+    ];
+    return [
+      { id: 'store', label: 'المتجر', icon: 'store' },
+      { id: 'savings', label: 'التوفير', icon: 'chart' },
+      { id: 'faults', label: 'الأعطال', icon: 'wrench' },
+      { id: 'device', label: 'سجل الجهاز', icon: 'qr' }
+    ];
+  }
+
+  function subNavHTML(u) {
+    var list = tabsForRole(u);
+    return '<div class="aq-sub">' + list.map(function (s) {
+      var on = (ui.tab === s.id);
       return '<button class="aq-sub-btn' + (on ? ' on' : '') + '" data-act="drawer-go" data-tab="' + s.id + '">' +
         icon(s.icon, 16) + '<span>' + s.label + '</span></button>';
     }).join('') + '</div>';
@@ -209,7 +268,7 @@
 
     var prevHeader = window.header;
     window.header = function (u) {
-      try { if (u && u.role === 'client') return headerHTML(u); } catch (e) {}
+      try { if (u) return headerHTML(u); } catch (e) {}
       return prevHeader.apply(this, arguments);
     };
 
@@ -218,7 +277,7 @@
       var body = prevStore.apply(this, arguments);
       try {
         if (!u || u.role !== 'client') return body;
-        return heroHTML() + subNavHTML() + body + footerHTML();
+        return heroHTML() + body + footerHTML();
       } catch (e) { return body; }
     };
 
