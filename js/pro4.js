@@ -105,5 +105,5 @@
   if (window.MutationObserver) { try { new MutationObserver(function () { clearTimeout(mt); mt = setTimeout(tick, 60); }).observe(document.body, { childList: true, subtree: true }); } catch (x) {} }
   try { setInterval(tick, 700); } catch (x) {}
   setTimeout(tick, 900);
-  window.aquaPro4 = { allowed: allowed, allow: ALLOW };
+  window.aquaPro4 = { allowed: allowed, allow: allowed, deniedScreen: deniedScreen };
 })();
