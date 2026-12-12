@@ -84,6 +84,16 @@ body:has(#hdr .aq-brand) #aq-enter{display:none!important}
   .bubble{max-width:82%}
 }
 /* polish-css */
+.aq-steps{display:flex;flex-direction:column;gap:2px;padding:4px 0}
+.aq-step{display:flex;gap:10px;align-items:flex-start;position:relative;padding:6px 0}
+.aq-step .aq-dot{width:14px;height:14px;border-radius:50%;background:#dbe6df;flex:0 0 auto;margin-top:3px;position:relative;z-index:1}
+.aq-step.on .aq-dot{background:#143f38}
+.aq-step:not(:last-child):after{content:"";position:absolute;inset-inline-start:6px;top:16px;bottom:-2px;width:2px;background:#e3ece7}
+.aq-step.on:not(:last-child):after{background:#143f38}
+.aq-step-t{display:flex;flex-direction:column;gap:2px}
+.aq-step-t b{font-size:13.5px;font-weight:800;color:#143f38}
+.aq-step-t i{font-size:11.5px;color:#53665e;font-style:normal}
+/* pro-css */
 </style>
 </head>
 <body>
@@ -152,5 +162,6 @@ window.addEventListener('load', function () {
 <script src="js/jsqr.js?v=1" defer></script>
 <script src="js/qr-cam.js?v=1" defer></script>
 <script src="js/polish.js?v=4" defer></script>
+<script src="js/pro.js?v=1" defer></script>
 </body>
 </html>
