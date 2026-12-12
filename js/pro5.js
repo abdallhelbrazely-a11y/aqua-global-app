@@ -22,7 +22,7 @@
     cartLines().forEach(function (l) {
       var pr = null;
       try { pr = prodById(l.pid); } catch (x) {}
-      if (pr && pr.category === p.category) base += Number(pr.price || 0) * Number(l.qty || 0);
+      if (pr && (pr.cat || pr.category) === p.category) base += Number(pr.price || 0) * Number(l.qty || 0);
     });
     return base;
   }
@@ -62,7 +62,7 @@
 
   function cats() {
     var seen = {}, out = [];
-    (state.products || []).forEach(function (p) { if (p.category && !seen[p.category]) { seen[p.category] = 1; out.push(p.category); } });
+    (state.products || []).forEach(function (p) { var c = p.cat || p.category; if (c && !seen[c]) { seen[c] = 1; out.push(c); } });
     return out;
   }
   function promoCard() {
