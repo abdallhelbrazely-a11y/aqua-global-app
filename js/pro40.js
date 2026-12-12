@@ -535,3 +535,151 @@
 
   window.aquaPro42 = { publish: publish, publicRec: publicRec };
 })();
+
+/* js/pro45.js - help screen + order history viewer (read-only, staff) */
+(function () {
+  'use strict';
+
+  function e(t) { return (typeof esc === 'function') ? esc(t == null ? '' : String(t)) : String(t == null ? '' : t); }
+  function num(n) { try { return fmtNum(n); } catch (x) { return String(n); } }
+  function money(n) { try { return fmtMoney(n); } catch (x) { return String(Math.round(n || 0)) + ' ج.م'; } }
+  function ok(t) { try { toast(t, 'ok'); } catch (x) {} }
+  function meU() { try { return me() || {}; } catch (x) { return {}; } }
+  function userById2(id) { try { return userById(id) || {}; } catch (x) { return {}; } }
+  function digits(s) { return String(s == null ? '' : s).replace(/[^\d]/g, ''); }
+  function when(ts) {
+    if (!ts) return '';
+    try { return new Date(Number(ts)).toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (x) { return ''; }
+  }
+  var LAB = { new: 'تم استلام الطلب', confirmed: 'جاري التجهيز', ready: 'جاهز', delivered: 'تم التسليم', cancelled: 'ملغي' };
+
+  function helpScreen() {
+    var secs = [
+      { t: 'الطلبات', d: 'شوف الطلبات، غيّر الحالة (جديد ← مؤكد ← جاهز ← تم التسليم)، وافتح تفاصيل أي طلب.' },
+      { t: 'أدوات الأوردر', d: 'من المزيد: دوّر بكود الأوردر أو اسم العميل أو رقمه، عدّل العنوان أو الملاحظة، انسخ ملخص الأوردر، ونزّل كل الأوردرات ملف CSV. الفلاتر والتصدير جوه الشريط ☰.' },
+      { t: 'متابعة الطلب', d: 'من المزيد: ابعت للعميل لينك يتابع بيه حالة أوردره بنفسه، أو ابعت اللينك على واتساب من نفس الشاشة.' },
+      { t: 'سجل الأوردر', d: 'من المزيد: اختار أوردر وشوف كل اللي حصل فيه بالتاريخ — مين غيّر الحالة وامتى، وأي تعديل على العنوان أو الملاحظة.' },
+      { t: 'المستخدمين والصلاحيات', d: 'من المستخدمين: ضيف عميل أو فني، وحدد مين يشوف إيه. تغيير كلمة السر بقى من الملف الشخصي.' },
+      { t: 'المخزون', d: 'أي منتج قرب يخلص بيظهر في تنبيه المخزون على الرئيسية، ومن هناك تقدر تفتح قائمة الناقص.' },
+      { t: 'التقارير', d: 'تقرير الشهر مقارنة بالشهر اللي فات، والتقرير الأسبوعي، وأفضل العملاء — كلهم من المزيد.' },
+      { t: 'المساعدة السريعة', d: 'لو حصل خطأ في الشبكة، جرّب تحديث الصفحة الأول. لو الأوردر مش ظاهر، دوّر عليه بكوده من أدوات الأوردر.' }
+    ];
+    var h = '<div style="padding:0 0 24px">';
+    h += '<div class="card" style="margin-bottom:12px"><div style="font-weight:800;font-size:17px">مساعدة سريعة</div>';
+    h += '<div style="font-size:12px;color:#7d918d;margin-top:4px">كل قسم في التطبيق بيعمل إيه، في صفحة واحدة.</div></div>';
+    secs.forEach(function (s) {
+      h += '<div class="card" style="margin-bottom:10px;padding:12px">';
+      h += '<div style="font-weight:800;font-size:14px">' + e(s.t) + '</div>';
+      h += '<div style="font-size:12.5px;color:#546b67;margin-top:4px;line-height:1.8">' + e(s.d) + '</div>';
+      h += '</div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function ordersSorted() {
+    return (state.orders || []).slice().filter(function (o) { return o && o.id; })
+      .sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); });
+  }
+
+  function historyScreen() {
+    var sel = ui.aq45id ? ordersSorted().filter(function (o) { return o.id === ui.aq45id; })[0] : null;
+    var h = '<div style="padding:0 0 24px">';
+    h += '<div class="card" style="margin-bottom:12px"><div style="font-weight:800;font-size:17px">سجل الأوردر</div>';
+    h += '<div style="font-size:12px;color:#7d918d;margin-top:4px">كل حركة على الأوردر بالتاريخ. للقراءة بس.</div></div>';
+
+    if (!sel) {
+      h += '<div class="card" style="margin-bottom:12px"><div style="font-size:12px;color:#7d918d">اختار أوردر من القائمة:</div></div>';
+      ordersSorted().slice(0, 40).forEach(function (o) {
+        var u = userById2(o.clientId);
+        h += '<button data-act="aq45-pick" data-id="' + e(o.id) + '" style="display:block;width:100%;text-align:right;background:#fff;border:1px solid #dbe7e4;border-radius:14px;padding:11px 12px;margin-bottom:8px;font-family:inherit;cursor:pointer">';
+        h += '<div style="font-weight:800;font-size:13px">#' + e(o.code || o.id) + ' · ' + e(u.name || '') + '</div>';
+        h += '<div style="font-size:11px;color:#7d918d;margin-top:2px">' + e(LAB[o.status] || o.status) + ' · ' + money(o.total || 0) + '</div>';
+        h += '</button>';
+      });
+      h += '</div>';
+      return h;
+    }
+
+    var u = userById2(sel.clientId);
+    var hist = Array.isArray(sel.history) ? sel.history.slice() : [{ status: sel.status, at: sel.createdAt }];
+    hist.sort(function (a, b) { return Number((b && b.at) || 0) - Number((a && a.at) || 0); });
+    h += '<div class="card" style="margin-bottom:12px">';
+    h += '<div style="font-weight:800">#' + e(sel.code || sel.id) + ' · ' + e(u.name || '') + '</div>';
+    h += '<div style="font-size:12px;color:#7d918d;margin-top:4px">' + money(sel.total || 0) + ' · ' + e(LAB[sel.status] || sel.status) + '</div>';
+    h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">';
+    if (digits(u.phone || '')) {
+      h += '<button class="btn ghost" data-act="aq45-copy" data-phone="' + e(digits(u.phone)) + '" style="flex:1;min-width:110px;padding:9px;font-size:12px">انسخ الرقم</button>';
+      h += '<a class="btn ghost" href="tel:' + e(digits(u.phone)) + '" style="flex:1;min-width:110px;padding:9px;font-size:12px;text-align:center;text-decoration:none">اتصل</a>';
+    }
+    h += '<button class="btn ghost" data-act="aq45-back" style="flex:1;min-width:110px;padding:9px;font-size:12px">أوردر تاني</button>';
+    h += '</div></div>';
+
+    h += '<div class="card">';
+    h += '<div style="font-weight:800;margin-bottom:8px">آخر التحركات (' + num(hist.length) + ')</div>';
+    hist.forEach(function (x) {
+      if (!x) return;
+      h += '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #e3ecea">';
+      h += '<span style="flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:#0f4c46;margin-top:6px"></span>';
+      h += '<div><div style="font-weight:700;font-size:12.5px">' + e(LAB[x.status] || x.status || 'تحديث') + (x.note ? ' — ' + e(x.note) : '') + '</div>';
+      h += '<div style="font-size:11px;color:#7d918d;margin-top:2px">' + e(when(x.at)) + '</div></div></div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
+  function hook() {
+    if (typeof window.screen !== 'function' || window.screen.__pro45) return;
+    var prev = window.screen;
+    var s = function (u) {
+      try { if (ui.tab === 'help') return helpScreen(); } catch (x) {}
+      try { if (ui.tab === 'ordhist') return historyScreen(); } catch (x) {}
+      var h = prev.apply(this, arguments);
+      try {
+        if (u && u.role !== 'client' && ui.tab === 'more') {
+          h = h + '<button class="row" style="width:100%" data-act="aq45-open" data-tab="ordhist"><div class="thumb">' + (typeof icon === 'function' ? icon('clock', 18) : '') + '</div>'
+            + '<div class="row-main"><div class="row-title">سجل الأوردر</div><div class="row-sub">كل حركة على الأوردر بالتاريخ</div></div><span class="chev">›</span></button>'
+            + '<button class="row" style="width:100%" data-act="aq45-open" data-tab="help"><div class="thumb">' + (typeof icon === 'function' ? icon('help', 18) : '') + '</div>'
+            + '<div class="row-main"><div class="row-title">مساعدة سريعة</div><div class="row-sub">كل قسم بيعمل إيه</div></div><span class="chev">›</span></button>';
+        }
+      } catch (x) {}
+      return h;
+    };
+    s.__pro45 = true;
+    window.screen = s;
+  }
+
+  function register() {
+    try {
+      var list = (window.aquaPro28 && window.aquaPro28.screens) || null;
+      if (!Array.isArray(list)) return;
+      if (!list.some(function (x) { return x && x.t === 'help'; })) list.push({ t: 'help', n: 'مساعدة سريعة', d: 'شرح كل قسم', i: 'help', r: 'all' });
+      if (!list.some(function (x) { return x && x.t === 'ordhist'; })) list.push({ t: 'ordhist', n: 'سجل الأوردر', d: 'كل حركة على الأوردر بالتاريخ', i: 'clock', r: 'admin' });
+    } catch (x) {}
+  }
+
+  hook();
+  register();
+  setTimeout(hook, 1500);
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'aq45-open') { ev.preventDefault(); ui.tab = t.getAttribute('data-tab'); ui.aq45id = null; try { render({ animate: true }); } catch (x) { render(); } return; }
+    if (act === 'aq45-pick') { ev.preventDefault(); ui.aq45id = t.getAttribute('data-id'); render(); return; }
+    if (act === 'aq45-back') { ev.preventDefault(); ui.aq45id = null; render(); return; }
+    if (act === 'aq45-copy') {
+      ev.preventDefault();
+      var ph = t.getAttribute('data-phone') || '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ph);
+        else { var ta = document.createElement('textarea'); ta.value = ph; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+        ok('اتنسخ الرقم');
+      } catch (x) { ok('مش قادر أنسخ'); }
+      return;
+    }
+  }, true);
+
+  window.aquaPro45 = { helpScreen: helpScreen, historyScreen: historyScreen };
+})();
